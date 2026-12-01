@@ -331,6 +331,7 @@ export default {
         return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": "public, max-age=2592000" } });
       }
       if (u.pathname === "/rules_rescue.py") return new Response((await env.ASSETS.fetch(new URL("/rules_rescue.py", req.url))).body, { headers: { "content-type": "text/x-python; charset=utf-8", "content-disposition": "attachment; filename=rules_rescue.py" } });
+      if (u.pathname.startsWith("/polices/")) { const r = await env.ASSETS.fetch(req); if (!r.ok) return r; const h = new Headers(r.headers); h.set("cache-control", "public, max-age=31536000, immutable"); return new Response(r.body, { status: r.status, headers: h }); }
       if (u.pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /\n", { headers: { "content-type": "text/plain" } });
       // Page profil privée : protégée en amont par Cloudflare Access (application rulesrescue.elie.place/moi).
       if (u.pathname === "/moi") {
