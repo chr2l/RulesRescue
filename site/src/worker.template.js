@@ -46,7 +46,7 @@ async function vget(path, ttl = 600) {
 
 async function holdings(addr) {
   const me = BigInt(addr);
-  let path = `/nft-transfers?contract_address=${addr}&type=erc1155&limit=100`, pages = 0;
+  let path = `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0;
   const bal = new Map();
   while (path && pages++ < 40) {
     const j = await vget(path, 300);
@@ -176,7 +176,7 @@ async function market() {
 async function token(id) {
   const big = BigInt(id), tr = [];
   try {
-    let path = `/nft-transfers?contract_address=${CONTRACT}&token_id=${id}&type=erc1155&limit=100`, pages = 0;
+    let path = `/nft-transfers?contractAddress=${CONTRACT}&tokenId=${id}&type=erc1155&limit=100`, pages = 0;
     while (path && pages++ < 3) {
       const j = await vget(path, 3600);
       for (const t of j.items || []) if (t.tokenId && BigInt(t.tokenId) === big && BigInt(t.nftContractAddress) === BigInt(CONTRACT)) tr.push({ t: t.timestamp, from: norm(t.fromAddress), to: norm(t.toAddress), q: Number(t.quantity || 1), tx: t.txHash || t.transactionHash || null });
@@ -190,7 +190,7 @@ async function token(id) {
 
 async function history(addr) {
   const me = BigInt(addr);
-  let path = `/nft-transfers?contract_address=${addr}&type=erc1155&limit=100`, pages = 0; const tr = [];
+  let path = `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0; const tr = [];
   while (path && pages++ < 40) {
     const j = await vget(path, 300);
     for (const t of j.items || []) if (BigInt(t.nftContractAddress) === BigInt(CONTRACT)) tr.push(t);
@@ -250,7 +250,7 @@ async function fingerprint(addr) {
 }
 async function recentCardPeers(addr) {
   const me = BigInt(addr), since = Date.now() / 1000 - OK_DAYS * 86400, peers = new Set();
-  let path = `/nft-transfers?contract_address=${addr}&type=erc1155&limit=100`, pages = 0, found = false;
+  let path = `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0, found = false;
   while (path && pages++ < 5) {
     const j = JSON.parse(await vfetch(path)); // sans cache : le transfert peut dater d'une minute
     for (const t of j.items || []) {
