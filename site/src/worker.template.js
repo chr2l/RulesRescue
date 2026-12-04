@@ -10,14 +10,36 @@ const page = async (env, req) => { const r = await env.ASSETS.fetch(new URL("/",
 
 const norm = a => "0x" + BigInt(a).toString(16).padStart(64, "0");
 
+// Appel à l'API publique de Voyager. Si Voyager refuse la requête (400), on réessaie avec des pages plus
+// petites (la taille maximale acceptée peut changer), et l'erreur renvoyée cite la réponse de Voyager.
+const LIMITS = [100, 50, 25, 10];
+let vLimit = 100; // dernière taille de page acceptée par Voyager (gardée tant que le Worker reste chargé)
+const vpath = p => { // « next » peut arriver en URL complète ou avec /api devant
+  p = String(p || "");
+  if (/^https?:/.test(p)) { const u = new URL(p); p = u.pathname + u.search; }
+  return p.replace(/^\/api(?=\/)/, "");
+};
+async function vfetch(path) {
+  path = vpath(path);
+  const sized = /[?&]limit=\d+/.test(path);
+  let last = "";
+  for (const n of sized ? LIMITS.filter(x => x <= vLimit) : [0]) {
+    const p = sized ? path.replace(/([?&]limit=)\d+/, "$1" + n) : path;
+    const r = await fetch("https://voyager.online/api" + p, { headers: H });
+    if (r.ok) { if (sized) vLimit = n; return r.text(); }
+    last = (await r.text().catch(() => "")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+    console.log("voyager", r.status, p, last);
+    if (r.status !== 400 || !sized) throw new Error("voyager " + r.status + (last ? " : " + last : ""));
+  }
+  throw new Error("voyager 400" + (last ? " : " + last : ""));
+}
+
 async function vget(path, ttl = 600) {
-  const url = "https://voyager.online/api" + path;
+  const url = "https://voyager.online/api" + vpath(path);
   const cache = caches.default, key = new Request(url);
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const r = await fetch(url, { headers: H });
-  if (!r.ok) throw new Error("voyager " + r.status);
-  const body = await r.text();
+  const body = await vfetch(path);
   await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `max-age=${ttl}` } }));
   return JSON.parse(body);
 }
@@ -230,9 +252,7 @@ async function recentCardPeers(addr) {
   const me = BigInt(addr), since = Date.now() / 1000 - OK_DAYS * 86400, peers = new Set();
   let path = `/nft-transfers?contract_address=${addr}&type=erc1155&limit=100`, pages = 0, found = false;
   while (path && pages++ < 5) {
-    const r = await fetch("https://voyager.online/api" + path, { headers: H }); // sans cache : le transfert peut dater d'une minute
-    if (!r.ok) throw new Error("voyager " + r.status);
-    const j = await r.json();
+    const j = JSON.parse(await vfetch(path)); // sans cache : le transfert peut dater d'une minute
     for (const t of j.items || []) {
       if (BigInt(t.nftContractAddress) !== BigInt(CONTRACT) || !(Number(t.timestamp) >= since)) continue;
       const from = BigInt(t.fromAddress), to = BigInt(t.toAddress);
