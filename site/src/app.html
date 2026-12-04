@@ -347,6 +347,9 @@ function profile(addr) {
   $("profile").hidden = false;
 }
 
+// Statistiques du compte (cartes reçues, envoyées, packs, ventes…) masquées : pas toujours justes (04/12/2026).
+// Passer à true pour les réafficher.
+const SHOW_STATS = false;
 async function accHistory(addr) {
   const box = $("hist"), body = $("histBody");
   box.hidden = false; box.open = false;
@@ -368,6 +371,7 @@ async function accHistory(addr) {
       [h.bought, t("achats sur le marché Rules", "purchases on the Rules market"), h.bought ? h.boughtEth + t(" ETH au total", " ETH in total") : ""],
     ];
     const oldNote = h.marketOldOk === false ? t(" L'ancien marché (avant fin 2023) n'a pas pu être lu cette fois.", " The old market (before late 2023) could not be read this time.") : h.marketOld ? t(`, dont ${h.marketOld} sur l'ancien marché d'avant fin 2023`, `, ${h.marketOld} of them on the pre-late-2023 market`) : "";
+    if (!SHOW_STATS) { body.innerHTML = '<div id="chain"></div>'; chain(addr, h); return; }
     body.innerHTML = `<p class="sub">${t("Actif du", "Active from")} ${fmtDate(h.firstActivity)} ${t("au", "to")} ${fmtDate(h.lastActivity)} · ${h.transfers} ${t("transferts de cartes ou de packs.", "card or pack transfers.")}${h.partial ? " " + t("Historique partiel : cette adresse a trop de transferts pour tout lire d'un coup.", "Partial history: this address has too many transfers to read at once.") : ""}</p>`
       + '<div class="counter">' + rows.map(([n, l, tt]) => `<div class="stat" title="${esc(tt)}"><b>${n}</b><small>${l}</small>${tt ? `<span class="why">${esc(tt)}</span>` : ""}</div>`).join("") + "</div>"
       + `<p class="sub">${t("Les ventes comptent les ordres exécutés sur les contrats de marché Rules", "Sales count the orders filled on the Rules market contracts")} (${h.marketTotal} ${t("ventes au total sur toute la plateforme", "sales across the whole platform")}${oldNote}).</p>`
@@ -391,7 +395,7 @@ async function chain(addr, h0) {
     }
     frontier = next;
   }
-  if (!links.length) { el.innerHTML = ""; return; }
+  if (!links.length) { el.innerHTML = SHOW_STATS ? "" : `<p class="sub">${t("Aucun compte d'origine trouvé pour cette adresse.", "No source account found for this address.")}</p>`; return; }
   const all = [addr, ...links.map(l => l.from)].filter(a => hist[a]);
   const sum = k => all.reduce((x, a) => x + (Number(hist[a][k]) || 0), 0);
   const eth = k => all.reduce((x, a) => x + (parseFloat(hist[a][k]) || 0), 0).toFixed(4);
@@ -400,10 +404,10 @@ async function chain(addr, h0) {
   const mintTotal = all.reduce((x, a) => x + ((hist[a].mintGroups || {}).total || 0), 0);
   el.innerHTML = `<h3 class="sub">${t("Comptes d'origine", "Source accounts")}</h3><ol class="plain">`
     + links.map(l => { const h = hist[l.from] || {}; return `<li><a href="?address=${l.from}">${short(l.from)}</a> → ${short(l.to)} : <b>${l.q}</b> ${t("objets envoyés (dernier envoi le", "items sent (last sent on")} ${fmtDate(l.t)}).`
-      + (h.transfers ? ` ${t("Actif du", "Active from")} ${fmtDate(h.firstActivity)} ${t("au", "to")} ${fmtDate(h.lastActivity)} · ${h.cardsFromPacks} ${t("cartes reçues de Rules", "cards from Rules")} · ${h.sold} ${t("ventes", "sales")} · ${h.bought} ${t("achats", "purchases")}.` : "") + "</li>"; }).join("")
+      + (SHOW_STATS && h.transfers ? ` ${t("Actif du", "Active from")} ${fmtDate(h.firstActivity)} ${t("au", "to")} ${fmtDate(h.lastActivity)} · ${h.cardsFromPacks} ${t("cartes reçues de Rules", "cards from Rules")} · ${h.sold} ${t("ventes", "sales")} · ${h.bought} ${t("achats", "purchases")}.` : "") + "</li>"; }).join("")
     + "</ol>"
-    + t(`<p class="sub">Sur toute la chaîne (${all.length} comptes) depuis le ${fmtDate(first)} : ${sum("cardsFromPacks")} cartes reçues de Rules, ${sum("packsReceived")} packs reçus de Rules, ${mintTotal} créations de cartes par Rules (une transaction chacune : les ouvertures de packs se faisaient dans la base de Rules, hors blockchain), ${Math.max(0, recv)} cartes reçues d'autres joueurs (hors migrations), ${sum("sold")} ventes (${eth("soldEth")} ETH) et ${sum("bought")} achats (${eth("boughtEth")} ETH) sur le marché.</p>`,
-        `<p class="sub">Across the whole chain (${all.length} accounts) since ${fmtDate(first)}: ${sum("cardsFromPacks")} cards received from Rules, ${sum("packsReceived")} packs received from Rules, ${mintTotal} card mints by Rules (one transaction each: pack openings happened in Rules' database, off-chain), ${Math.max(0, recv)} cards received from other players (excluding migrations), ${sum("sold")} sales (${eth("soldEth")} ETH) and ${sum("bought")} purchases (${eth("boughtEth")} ETH) on the market.</p>`);
+    + (!SHOW_STATS ? "" : t(`<p class="sub">Sur toute la chaîne (${all.length} comptes) depuis le ${fmtDate(first)} : ${sum("cardsFromPacks")} cartes reçues de Rules, ${sum("packsReceived")} packs reçus de Rules, ${mintTotal} créations de cartes par Rules (une transaction chacune : les ouvertures de packs se faisaient dans la base de Rules, hors blockchain), ${Math.max(0, recv)} cartes reçues d'autres joueurs (hors migrations), ${sum("sold")} ventes (${eth("soldEth")} ETH) et ${sum("bought")} achats (${eth("boughtEth")} ETH) sur le marché.</p>`,
+        `<p class="sub">Across the whole chain (${all.length} accounts) since ${fmtDate(first)}: ${sum("cardsFromPacks")} cards received from Rules, ${sum("packsReceived")} packs received from Rules, ${mintTotal} card mints by Rules (one transaction each: pack openings happened in Rules' database, off-chain), ${Math.max(0, recv)} cards received from other players (excluding migrations), ${sum("sold")} sales (${eth("soldEth")} ETH) and ${sum("bought")} purchases (${eth("boughtEth")} ETH) on the market.</p>`));
 }
 
 // Badges : paliers par carte (artiste + saison + rareté), et n° de série bas.
