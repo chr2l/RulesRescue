@@ -13,5 +13,7 @@
   // Données du Dex (clé « dex »).
   "kv_namespaces": [{ "binding": "SITE", "id": "df3fe9d9f39849b18b314f741a41b420" }],
   // Page et script : le Worker passe d'abord (admin d'elie.place, /moi), puis lit les fichiers via ASSETS.
+  // Journaux du Worker (tableau de bord Cloudflare > Workers > rules-rescue > Logs) pour diagnostiquer les erreurs.
+  "observability": { "enabled": true },
   "assets": { "directory": "site/dist/public", "binding": "ASSETS", "run_worker_first": true }
 }
