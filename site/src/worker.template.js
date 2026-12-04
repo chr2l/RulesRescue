@@ -44,20 +44,37 @@ async function vget(path, ttl = 600) {
   return JSON.parse(body);
 }
 
-async function holdings(addr) {
-  const me = BigInt(addr);
-  let path = `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0;
-  const bal = new Map();
-  while (path && pages++ < 40) {
-    const j = await vget(path, 300);
-    for (const t of j.items || []) {
-      if (BigInt(t.nftContractAddress) !== BigInt(CONTRACT)) continue;
-      const q = Number(t.quantity || 1), id = t.tokenId;
-      if (BigInt(t.toAddress) === me) bal.set(id, (bal.get(id) || 0) + q);
-      if (BigInt(t.fromAddress) === me) bal.set(id, (bal.get(id) || 0) - q);
+// Tous les transferts de cartes Rules d'une adresse. Les pages sont lues sans passer par le cache une à une
+// (chaque lecture ou écriture du cache compte dans la limite de 50 appels par visite de Cloudflare) ; seul le
+// résultat complet est mis en cache. On s'arrête si Voyager renvoie une page déjà vue ou une page incomplète.
+const MAX_PAGES = 30;
+async function transfers(addr) {
+  return cached("transfers-v2-" + addr, 300, async () => {
+    const tr = [], seen = new Set();
+    let path = `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0, size = 0, more = false;
+    while (path) {
+      if (pages >= MAX_PAGES) { more = true; break; }
+      pages++;
+      const j = JSON.parse(await vfetch(path)), items = j.items || [];
+      const k = items.length ? JSON.stringify([items[0].txHash || items[0].transactionHash, items[0].tokenId, items[items.length - 1].timestamp]) : "";
+      if (!items.length || seen.has(k)) break;
+      seen.add(k);
+      for (const t of items) if (BigInt(t.nftContractAddress) === BigInt(CONTRACT)) tr.push(t);
+      size = Math.max(size, items.length);
+      const next = j.pagination && j.pagination.next ? vpath(j.pagination.next) : null;
+      path = next && next !== vpath(path) ? next : null;
     }
-    if (!(j.items || []).length) break;
-    path = j.pagination && j.pagination.next ? j.pagination.next : null;
+    console.log("transfers", { pages, size, n: tr.length, more });
+    return { tr, more };
+  });
+}
+
+async function holdings(addr) {
+  const me = BigInt(addr), bal = new Map();
+  for (const t of (await transfers(addr)).tr) {
+    const q = Number(t.quantity || 1), id = t.tokenId;
+    if (BigInt(t.toAddress) === me) bal.set(id, (bal.get(id) || 0) + q);
+    if (BigInt(t.fromAddress) === me) bal.set(id, (bal.get(id) || 0) - q);
   }
   return [...bal].filter(([, q]) => q > 0);
 }
@@ -190,14 +207,8 @@ async function token(id) {
 
 async function history(addr) {
   const me = BigInt(addr);
-  let path = `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0; const tr = [];
-  while (path && pages++ < 40) {
-    const j = await vget(path, 300);
-    for (const t of j.items || []) if (BigInt(t.nftContractAddress) === BigInt(CONTRACT)) tr.push(t);
-    if (!(j.items || []).length) break;
-    path = j.pagination && j.pagination.next ? j.pagination.next : null;
-  }
-  const s = { transfers: tr.length, packsReceived: 0, packsOpened: 0, cardsFromPacks: 0, cardsReceived: 0, cardsSent: 0, packsSent: 0, packsReceivedFromUsers: 0, firstActivity: null, lastActivity: null, partners: 0 };
+  const { tr, more } = await transfers(addr);
+  const s = { transfers: tr.length, partial: more, packsReceived: 0, packsOpened: 0, cardsFromPacks: 0, cardsReceived: 0, cardsSent: 0, packsSent: 0, packsReceivedFromUsers: 0, firstActivity: null, lastActivity: null, partners: 0 };
   const partners = new Set(), src = new Map(); const mints = [];
   for (const t of tr) {
     const q = Number(t.quantity || 1), pack = BigInt(t.tokenId) < (1n << 64n);

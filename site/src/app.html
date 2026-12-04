@@ -368,7 +368,7 @@ async function accHistory(addr) {
       [h.bought, t("achats sur le marché Rules", "purchases on the Rules market"), h.bought ? h.boughtEth + t(" ETH au total", " ETH in total") : ""],
     ];
     const oldNote = h.marketOldOk === false ? t(" L'ancien marché (avant fin 2023) n'a pas pu être lu cette fois.", " The old market (before late 2023) could not be read this time.") : h.marketOld ? t(`, dont ${h.marketOld} sur l'ancien marché d'avant fin 2023`, `, ${h.marketOld} of them on the pre-late-2023 market`) : "";
-    body.innerHTML = `<p class="sub">${t("Actif du", "Active from")} ${fmtDate(h.firstActivity)} ${t("au", "to")} ${fmtDate(h.lastActivity)} · ${h.transfers} ${t("transferts de cartes ou de packs.", "card or pack transfers.")}</p>`
+    body.innerHTML = `<p class="sub">${t("Actif du", "Active from")} ${fmtDate(h.firstActivity)} ${t("au", "to")} ${fmtDate(h.lastActivity)} · ${h.transfers} ${t("transferts de cartes ou de packs.", "card or pack transfers.")}${h.partial ? " " + t("Historique partiel : cette adresse a trop de transferts pour tout lire d'un coup.", "Partial history: this address has too many transfers to read at once.") : ""}</p>`
       + '<div class="counter">' + rows.map(([n, l, tt]) => `<div class="stat" title="${esc(tt)}"><b>${n}</b><small>${l}</small>${tt ? `<span class="why">${esc(tt)}</span>` : ""}</div>`).join("") + "</div>"
       + `<p class="sub">${t("Les ventes comptent les ordres exécutés sur les contrats de marché Rules", "Sales count the orders filled on the Rules market contracts")} (${h.marketTotal} ${t("ventes au total sur toute la plateforme", "sales across the whole platform")}${oldNote}).</p>`
       + '<div id="chain"></div>';
