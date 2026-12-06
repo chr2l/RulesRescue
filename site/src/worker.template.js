@@ -69,14 +69,35 @@ async function transfers(addr) {
   });
 }
 
-async function holdings(addr) {
-  const me = BigInt(addr), bal = new Map();
-  for (const t of (await transfers(addr)).tr) {
-    const q = Number(t.quantity || 1), id = t.tokenId;
-    if (BigInt(t.toAddress) === me) bal.set(id, (bal.get(id) || 0) + q);
-    if (BigInt(t.fromAddress) === me) bal.set(id, (bal.get(id) || 0) - q);
+// Collection d'une adresse, lue par morceaux : chaque appel lit au plus CHUNK pages de Voyager (25 transferts
+// par page aujourd'hui) et renvoie les variations de quantité par carte, plus le curseur de la page suivante.
+// La page enchaîne les appels jusqu'au bout, puis vérifie les quantités sur la blockchain (balance_of_batch).
+// Avant, un seul appel s'arrêtait à 30 pages (750 transferts) sans le dire : les grosses collections étaient fausses.
+const CHUNK = 30;
+const cursorOk = (c, addr) => {
+  try { const u = new URL("https://x" + vpath(c)); return u.pathname === "/nft-transfers" && BigInt(u.searchParams.get("contractAddress") || "0") === BigInt(addr); }
+  catch { return false; }
+};
+async function cardsChunk(addr, after) {
+  const me = BigInt(addr), d = {}, seen = new Set();
+  let path = after ? vpath(after) : `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0, n = 0;
+  while (path && pages < CHUNK) {
+    pages++;
+    const j = JSON.parse(await vfetch(path)), items = j.items || [];
+    const k = items.length ? JSON.stringify([items[0].txHash || items[0].transactionHash, items[0].tokenId, items[items.length - 1].timestamp]) : "";
+    if (!items.length || seen.has(k)) { path = null; break; }
+    seen.add(k);
+    for (const t of items) {
+      if (BigInt(t.nftContractAddress) !== BigInt(CONTRACT)) continue;
+      const q = Number(t.quantity || 1), id = t.tokenId; n++;
+      if (BigInt(t.toAddress) === me) d[id] = (d[id] || 0) + q;
+      if (BigInt(t.fromAddress) === me) d[id] = (d[id] || 0) - q;
+    }
+    const next = j.pagination && j.pagination.next ? vpath(j.pagination.next) : null;
+    path = next && next !== vpath(path) ? next : null;
   }
-  return [...bal].filter(([, q]) => q > 0);
+  console.log("cards", { pages, n, next: !!path });
+  return { d, n, next: path };
 }
 
 async function meta(id) {
@@ -300,12 +321,17 @@ export default {
       if (u.pathname === "/api/cards") {
         const raw = u.searchParams.get("address") || "";
         if (!/^0x[0-9a-fA-F]{1,64}$/.test(raw)) return json({ error: "adresse invalide" }, 400);
-        const addr = norm(raw), h = await holdings(addr);
+        const addr = norm(raw), after = u.searchParams.get("after") || "";
+        if (after && !cursorOk(after, addr)) return json({ error: "curseur invalide" }, 400);
+        const c = await cardsChunk(addr, after);
         if (u.searchParams.get("format") === "ids") {
+          // Fichier direct seulement si tout tient en un morceau ; sinon la liste serait incomplète.
+          if (after || c.next) return json({ error: "collection trop grosse pour ce lien : télécharge la liste depuis l'onglet Collection du site" }, 413);
+          const h = Object.entries(c.d).filter(([, q]) => q > 0);
           return new Response(JSON.stringify(h.map(([id, q]) => ({ id, q }))), {
             headers: { "content-type": "application/json", "content-disposition": "attachment; filename=cartes.json" } });
         }
-        return json({ address: addr, deployed: await deployedAt(addr), items: h.map(([id, q]) => ({ id, q })) });
+        return json({ address: addr, deployed: after ? undefined : await deployedAt(addr), d: c.d, n: c.n, next: c.next });
       }
       if (u.pathname === "/api/history") {
         const raw = u.searchParams.get("address") || "";
