@@ -703,6 +703,115 @@ function setWallet(w) {
 document.querySelectorAll(".wsel button").forEach(b => b.addEventListener("click", () => {
   setWallet(b.dataset.w); history.replaceState(null, "", location.pathname + location.search + "#tuto/" + b.dataset.w);
 }));
+// Tuto : schéma « Où sont tes cartes ? ». Quelques questions, puis la case où sont les cartes s'allume avec le chemin à suivre.
+{
+  const root = document.querySelector(`.view[data-view="tuto"][data-lang="${LANG}"] .wmap`);
+  if (root) {
+    const qBox = root.querySelector(".wmap-q"), res = root.querySelector(".wmap-res"), board = root.querySelector(".wmap-board"), svg = board.querySelector("svg");
+    const LINKS = [["rules", "argent", t("migration", "migration")], ["rules", "braavos", t("migration", "migration")], ["argent", "now", t("l'outil", "the tool")], ["braavos", "now", "Braavos"]];
+    const COL = t("Colle l'adresse d'arrivée de 2023 dans la Collection. Tes cartes y sont ?", "Paste the 2023 destination address into the Collection. Are your cards there?");
+    const COLH = t("C'est l'adresse qui a reçu le gros envoi fin 2023 (visible sur Voyager, depuis ton compte Rules).", "It's the address that received the big transfer in late 2023 (visible on Voyager, from your Rules account).");
+    const YES = t("Oui, je les vois", "Yes, I see them"), THERE = [t("Oui, elles y sont", "Yes, they're there"), t("Non, elle est vide", "No, it's empty")];
+    // Questions : [titre, aide, réponses [libellé, suite]] ; une suite « =x » mène au résultat x.
+    const Q = {
+      start: [t("As-tu fait la « migration » sur rules.art fin 2023 ?", "Did you do the \"migration\" on rules.art in late 2023?"), t("Fin 2023, Rules a proposé d'envoyer tes cartes de ton compte Rules vers un wallet à toi (Argent X ou Braavos).", "In late 2023, Rules offered to send your cards from your Rules account to a wallet of your own (Argent X or Braavos)."),
+        [[t("Oui", "Yes"), "which"], [t("Non", "No"), "=rules"], [t("Je ne sais plus", "I don't remember"), "check"]]],
+      check: [t("Colle ton ancien compte Rules dans la Collection. Que vois-tu ?", "Paste your old Rules account into the Collection. What do you see?"), t("Ton compte Rules, c'est l'adresse 0x… que rules.art affichait dans ton profil.", "Your Rules account is the 0x… address rules.art showed in your profile."),
+        [[t("Mes cartes sont encore dessus", "My cards are still there"), "=rules"], [t("Il est vide (un gros envoi est parti fin 2023)", "It's empty (a big transfer left in late 2023)"), "which"]]],
+      which: [t("Vers quel wallet as-tu migré ?", "Which wallet did you migrate to?"), t("Si tu ne sais plus : sur Voyager, ouvre ton compte Rules et regarde l'adresse qui a reçu le gros envoi de cartes fin 2023. Si Voyager dit « Contract not found » pour cette adresse, c'est presque sûr un Argent X.", "If you don't remember: on Voyager, open your Rules account and look at the address that received the big card transfer in late 2023. If Voyager says \"Contract not found\" for that address, it's almost certainly an Argent X."),
+        [["Argent X", "nowA"], ["Braavos", "nowB"]]],
+      nowA: [t("Ton Ready (ex-Argent X) affiche-t-il tes cartes aujourd'hui ?", "Does your Ready (formerly Argent X) show your cards today?"), t("Regarde dans l'onglet NFT de Ready, ou colle ton adresse Ready dans la Collection.", "Look in Ready's NFT tab, or paste your Ready address into the Collection."), [[YES, "=now"], [t("Non", "No"), "oldA"]]],
+      nowB: [t("Ton Braavos actuel affiche-t-il tes cartes ?", "Does your current Braavos show your cards?"), t("Regarde dans l'onglet NFT de Braavos, ou colle ton adresse Braavos dans la Collection.", "Look in Braavos's NFT tab, or paste your Braavos address into the Collection."), [[YES, "=now"], [t("Non", "No"), "oldB"]]],
+      oldA: [COL, COLH, [[THERE[0], "=argent"], [THERE[1], "=away"]]],
+      oldB: [COL, COLH, [[THERE[0], "=braavos"], [THERE[1], "=away"]]]
+    };
+    // Résultats : chemin allumé, titre, texte, bouton (onglet du tuto ou lien), case suivante.
+    const R = {
+      rules: { path: ["rules"], t: t("Tes cartes sont restées sur ton compte Rules", "Your cards stayed on your Rules account"), p: t("Ce compte ne peut plus rien envoyer : il ne comprend qu'un vieux format que Starknet refuse. On a une piste, mais personne ne l'a encore testée pour de vrai.", "This account can't send anything anymore: it only understands an old format that Starknet now refuses. We have a lead, but nobody has tested it for real yet."), b: t("Voir la piste « wallet Rules »", "See the \"Rules wallet\" lead"), w: "rules" },
+      argent: { path: ["rules", "argent"], next: "now", t: t("Tes cartes sont sur ton ancien Argent X", "Your cards are on your old Argent X"), p: t("Bonne nouvelle : c'est le cas qu'on sait régler (252 cartes ramenées le 30/10/2026). Il te faut la seed de l'époque et quelques STRK.", "Good news: this is the case we know how to fix (252 cards brought back on 30/10/2026). You need the seed from back then and a few STRK."), b: t("Voir les étapes Argent X", "See the Argent X steps"), w: "argent" },
+      braavos: { path: ["rules", "braavos"], next: "now", t: t("Tes cartes sont sur ton ancien Braavos", "Your cards are on your old Braavos"), p: t("Elles se récupèrent sans doute en restaurant Braavos avec ta seed de l'époque. Personne n'a encore fait ce parcours en entier.", "They can most likely be recovered by restoring Braavos with your seed from back then. Nobody has done the full path yet."), b: t("Voir les étapes Braavos", "See the Braavos steps"), w: "braavos" },
+      now: { path: ["now"], t: t("Tes cartes sont déjà chez toi", "Your cards are already home"), p: t("Rien à faire. Si elles s'affichent sans image, c'est normal : les images étaient chez Rules. Tu peux les voir en entier dans la Collection.", "Nothing to do. If they show without pictures, that's normal: the pictures were hosted by Rules. You can see them in full in the Collection."), b: t("Ouvrir la Collection", "Open the Collection"), href: "#explorer" },
+      away: { path: [], t: t("Tes cartes sont déjà parties ailleurs", "Your cards have already moved elsewhere"), p: t("L'adresse est vide : les cartes ont été vendues ou envoyées. Ouvre l'historique de cette adresse dans la Collection pour voir où elles sont allées, puis recommence avec cette nouvelle adresse.", "The address is empty: the cards were sold or sent. Open this address's history in the Collection to see where they went, then start again with that new address."), b: t("Voir l'historique", "See the history"), href: "#explorer" }
+    };
+    let trail = [], cur = null;
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const btn = (cls, txt, fn) => { const b = mk("button", cls, txt); b.type = "button"; b.onclick = fn; return b; };
+    const trailEl = () => {
+      const d = mk("div", "wmap-trail");
+      trail.forEach(s => d.appendChild(mk("span", "", s[1])));
+      if (trail.length) {
+        d.appendChild(btn("back", t("Revenir", "Back"), () => ask(trail.pop()[0])));
+        d.appendChild(btn("back", t("Recommencer", "Start over"), () => { trail = []; ask("start"); }));
+      }
+      return d;
+    };
+    const ask = id => {
+      const q = Q[id]; qBox.innerHTML = ""; res.hidden = true; mark(null);
+      qBox.appendChild(trailEl());
+      qBox.appendChild(mk("p", "qn", t("Question ", "Question ") + (trail.length + 1)));
+      qBox.appendChild(mk("h4", "", q[0])); qBox.appendChild(mk("p", "", q[1]));
+      const row = mk("div", "ans");
+      q[2].forEach((a, i) => row.appendChild(btn(i === 0 ? "main" : "", a[0], () => { trail.push([id, a[0]]); a[1][0] === "=" ? show(a[1].slice(1)) : ask(a[1]); })));
+      qBox.appendChild(row);
+    };
+    const show = (id, fromClick) => {
+      const r = R[id], solo = fromClick && !trail.length; mark(id, r);
+      qBox.innerHTML = ""; qBox.appendChild(trailEl());
+      qBox.appendChild(mk("p", "qn", solo ? t("Tu as cliqué sur une case", "You clicked a box") : t("Résultat", "Result")));
+      if (solo) qBox.appendChild(btn("back", t("Répondre aux questions à la place", "Answer the questions instead"), () => ask("start")));
+      res.innerHTML = ""; res.hidden = false;
+      res.appendChild(mk("h4", "", r.t)); res.appendChild(mk("p", "", r.p));
+      const a = mk("a", "go", r.b + (r.w ? " ↓" : "")); a.href = r.href || "#tuto/" + r.w;
+      if (r.w) a.onclick = e => {
+        e.preventDefault(); setWallet(r.w); history.replaceState(null, "", location.pathname + location.search + "#tuto/" + r.w);
+        const p = root.closest(".view").querySelector(`.wpanel[data-w="${r.w}"]`);
+        if (p) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      };
+      res.appendChild(a);
+    };
+    const mark = (id, r) => {
+      cur = id ? [...r.path, ...(r.next ? [r.next] : [])] : null;
+      root.classList.toggle("focus", !!id);
+      board.querySelectorAll(".wnode").forEach(n => {
+        const k = n.dataset.n;
+        n.classList.toggle("on", k === id);
+        n.classList.toggle("path", !!cur && cur.includes(k));
+        n.setAttribute("aria-pressed", String(k === id));
+      });
+      draw();
+    };
+    const hot = (a, b) => { if (!cur) return false; const i = cur.indexOf(a); return i >= 0 && cur[i + 1] === b; };
+    const draw = () => {
+      const box = board.getBoundingClientRect(), NS = "http://www.w3.org/2000/svg", narrow = box.width < 600;
+      if (!box.width) return;
+      svg.innerHTML = '<defs><marker id="wm-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9f04dc"/></marker></defs>';
+      svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      LINKS.forEach(L => {
+        const A = board.querySelector(`[data-n="${L[0]}"]`).getBoundingClientRect(), B = board.querySelector(`[data-n="${L[1]}"]`).getBoundingClientRect(), h = hot(L[0], L[1]);
+        const down = narrow && B.top > A.bottom;
+        let ax, ay, bx, by, d;
+        if (down) {
+          ax = A.left + A.width / 2 - box.left; ay = A.bottom - box.top; bx = B.left + B.width / 2 - box.left; by = B.top - box.top;
+          const my = (ay + by) / 2; d = `M${ax} ${ay} C${ax} ${my} ${bx} ${my} ${bx} ${by}`;
+        } else {
+          ax = A.right - box.left; ay = A.top + A.height / 2 - box.top; bx = B.left - box.left; by = B.top + B.height / 2 - box.top;
+          const mx = (ax + bx) / 2; d = `M${ax} ${ay} C${mx} ${ay} ${mx} ${by} ${bx} ${by}`;
+        }
+        const p = document.createElementNS(NS, "path"); p.setAttribute("d", d);
+        p.setAttribute("class", "ln" + (h ? " hot" : "")); if (h) p.setAttribute("marker-end", "url(#wm-a)");
+        svg.insertBefore(p, svg.firstChild.nextSibling);
+        if (!down) {
+          const tx = document.createElementNS(NS, "text"); tx.textContent = L[2];
+          tx.setAttribute("x", (ax + bx) / 2); tx.setAttribute("y", (ay + by) / 2 - 6); tx.setAttribute("text-anchor", "middle");
+          if (h) tx.setAttribute("class", "hot"); svg.appendChild(tx);
+        }
+      });
+    };
+    board.querySelectorAll(".wnode").forEach(n => n.onclick = () => show(n.dataset.n, true));
+    if ("ResizeObserver" in window) new ResizeObserver(draw).observe(board);
+    ask("start");
+  }
+}
 // « Ça a marché ? » : le Worker vérifie un transfert de cartes récent sur l'adresse, puis compte (une fois par collection).
 function showOk(n) {
   document.querySelectorAll(".okcount").forEach(e => e.textContent = n.toLocaleString(LOC));
