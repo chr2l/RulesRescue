@@ -18,6 +18,20 @@
     </dl>
   </details>
 
+  <h3 class="sub">Où sont tes cartes ?</h3>
+  <p class="hint">Réponds à quelques questions : le schéma te montre où sont tes cartes aujourd'hui et quoi faire. Tu peux aussi cliquer sur une case pour voir ce qu'elle veut dire.</p>
+  <div class="wmap">
+    <div class="wmap-q" aria-live="polite"></div>
+    <div class="wmap-res" hidden></div>
+    <div class="wmap-board">
+      <svg aria-hidden="true"></svg>
+      <button type="button" class="wnode" data-n="rules"><span class="pin">Tes cartes sont ici</span><span class="when">Avant fin 2023</span><b>Ton compte Rules</b><small>Créé par rules.art. Là où étaient toutes les cartes au début.</small><span class="st">Bloqué pour l'instant</span></button>
+      <button type="button" class="wnode" data-n="argent"><span class="pin">Tes cartes sont ici</span><span class="when">Migration fin 2023</span><b>Ton ancien Argent X</b><small>L'adresse de 2023. Invisible dans Ready, mais elle se retrouve avec ta seed.</small><span class="st full">Récupérable · testé</span></button>
+      <button type="button" class="wnode" data-n="braavos"><span class="pin">Tes cartes sont ici</span><span class="when">Migration fin 2023</span><b>Ton ancien Braavos</b><small>Le compte Braavos de l'époque, à retrouver avec ta seed Braavos.</small><span class="st ok">Récupérable · non testé</span></button>
+      <button type="button" class="wnode" data-n="now"><span class="pin">Tes cartes sont ici</span><span class="when">Aujourd'hui</span><b>Ton wallet actuel</b><small>Ready (ex-Argent X) ou Braavos, celui que tu ouvres aujourd'hui.</small><span class="st full">Arrivé ✓</span></button>
+    </div>
+  </div>
+
   <h3 class="sub">Avec quel wallet as-tu fait la migration ?</h3>
   <div class="seg tabs wsel" role="group" aria-label="Choix du wallet">
     <button type="button" data-w="rules" aria-pressed="false">Depuis ton wallet Rules</button>

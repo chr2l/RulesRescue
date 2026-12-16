@@ -18,6 +18,20 @@
     </dl>
   </details>
 
+  <h3 class="sub">Where are your cards?</h3>
+  <p class="hint">Answer a few questions: the diagram shows where your cards are today and what to do. You can also click a box to see what it means.</p>
+  <div class="wmap">
+    <div class="wmap-q" aria-live="polite"></div>
+    <div class="wmap-res" hidden></div>
+    <div class="wmap-board">
+      <svg aria-hidden="true"></svg>
+      <button type="button" class="wnode" data-n="rules"><span class="pin">Your cards are here</span><span class="when">Before late 2023</span><b>Your Rules account</b><small>Created by rules.art. Where all the cards were at first.</small><span class="st">Stuck for now</span></button>
+      <button type="button" class="wnode" data-n="argent"><span class="pin">Your cards are here</span><span class="when">Migration, late 2023</span><b>Your old Argent X</b><small>The 2023 address. Hidden in Ready, but your seed can find it.</small><span class="st full">Recoverable · tested</span></button>
+      <button type="button" class="wnode" data-n="braavos"><span class="pin">Your cards are here</span><span class="when">Migration, late 2023</span><b>Your old Braavos</b><small>The Braavos account from back then, found again with your Braavos seed.</small><span class="st ok">Recoverable · untested</span></button>
+      <button type="button" class="wnode" data-n="now"><span class="pin">Your cards are here</span><span class="when">Today</span><b>Your current wallet</b><small>Ready (formerly Argent X) or Braavos, the one you open today.</small><span class="st full">Arrived ✓</span></button>
+    </div>
+  </div>
+
   <h3 class="sub">Which wallet did you migrate with?</h3>
   <div class="seg tabs wsel" role="group" aria-label="Wallet choice">
     <button type="button" data-w="rules" aria-pressed="false">From your Rules wallet</button>
