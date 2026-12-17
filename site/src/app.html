@@ -116,6 +116,8 @@ const ADMIN = window.RR_ADMIN && window.RR_ADMIN.a ? window.RR_ADMIN : null;
 let MEA = ADMIN ? { a: ADMIN.a, n: ADMIN.n } : null;
 let loaded = "", meMode = false, lookAddr = "";
 const TITLE = document.title;
+// Bandeau « non officiel » collé en haut : sa hauteur (variable selon la largeur) décale la barre de navigation et les barres collantes.
+{ const u = document.querySelector(".unoff"); if (u) { const set = () => document.documentElement.style.setProperty("--uh", u.offsetHeight + "px"); set(); new ResizeObserver(set).observe(u); } }
 function setMe(m) {
   MEA = m; document.body.classList.toggle("admin", !!m);
   $("meName").textContent = m ? m.nav || m.n : t("Profil", "Profile");
