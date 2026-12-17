@@ -370,11 +370,24 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .ghead select { height: 38px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); padding: 0 12px; font: 500 15px/1 var(--body); }
 .gridwrap { padding-bottom: 64px; min-width: 0; }
 /* Curseur de taille des cartes du Dex */
-.layout .gsize { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -4px 16px 14px; color: var(--muted); }
-.gsize .ni { display: block; width: 16px; height: 16px; flex: none; } .gsize .ni:last-of-type { width: 20px; height: 20px; }
-.gsize input { width: 180px; accent-color: var(--accent); cursor: pointer; margin: 0; }
-.gsize input:disabled { opacity: .4; cursor: default; }
-.gsn { font: 500 12px/1 var(--mono); min-width: 9ch; }
+/* Curseur de taille des cartes (réutilisable : .gsize > .gsb + input[range] + .gsb + .gsn) */
+.gsize { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 6px; margin-left: auto; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); }
+.gsb { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: color .15s, background .15s; }
+.gsb svg { width: 16px; height: 16px; display: block; }
+.gsb:hover:not(:disabled) { color: var(--fg); background: var(--accent-soft); }
+.gsb:disabled { opacity: .35; cursor: default; }
+.gsize input[type=range] { -webkit-appearance: none; appearance: none; width: 140px; height: 28px; margin: 0; background: none; cursor: pointer; --p: 50%; }
+.gsize input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--p), var(--line) var(--p)); }
+.gsize input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--line); }
+.gsize input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
+.gsize input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); box-shadow: 0 0 0 0 var(--accent-soft); transition: box-shadow .15s, transform .15s; }
+.gsize input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); box-shadow: 0 0 0 0 var(--accent-soft); transition: box-shadow .15s; }
+.gsize input[type=range]:hover::-webkit-slider-thumb, .gsize input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px var(--accent-soft); }
+.gsize input[type=range]:hover::-moz-range-thumb, .gsize input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px var(--accent-soft); }
+.gsize input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
+.gsize input[type=range]:focus { outline: none; }
+.gsize input[type=range]:disabled { opacity: .4; cursor: default; }
+.gsn { font: 600 12px/1 var(--mono); color: var(--fg); background: var(--line); border-radius: 999px; padding: 5px 9px; white-space: nowrap; min-width: 4.5ch; text-align: center; }
 .layout #dexGrid { align-self: stretch; }
 .layout #dexGrid.zoomed { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; }
 #dexGrid.small { gap: 10px !important; }
@@ -382,7 +395,7 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 #dexGrid.small .mrow strong { font-size: 13px; } #dexGrid.small .mrow .pill { font-size: 11px; padding: 2px 4px; }
 #dexGrid.small .msub { font-size: 11px !important; } #dexGrid.small .meta .price { font-size: 10px; }
 #dexGrid.small .cbadges > span { width: 22px; height: 22px; top: -4px; }
-@media (max-width: 760px) { .layout .gsize { order: 2; margin: 0 0 12px; } .gsize input { flex: 1; width: auto; min-height: 32px; } }
+@media (max-width: 760px) { .ghead:has(.gsize) { flex-wrap: wrap; } .ghead .gsize { order: 3; flex: 1 0 100%; height: 44px; margin: 0; } .gsize input[type=range] { flex: 1; width: auto; } .gsb { width: 36px; height: 36px; } }
 
 .layout .grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px !important; }
 @media (max-width: 1100px) { .layout .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
