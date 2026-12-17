@@ -378,6 +378,12 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .gtog[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); background: var(--accent-soft); }
 .gtog[aria-pressed="true"] svg { color: var(--accent); }
 .gtog:not([hidden]) + .gsize { margin-left: 0; }
+/* Rulédex : bouton « Mes cartes » dans la colonne de gauche (déverrouille Possession), barre du haut collante */
+.side-tog { width: 100%; margin: 0 0 10px; justify-content: flex-start; }
+.side-tog:disabled { opacity: .45; cursor: default; }
+.seg.radios button:disabled { opacity: .4; cursor: default; }
+[data-view=dex] .ghead { position: sticky; top: var(--stick, 57px); z-index: 4; background: var(--bg); margin: 0 0 16px; padding: 10px 16px; box-shadow: 0 1px 0 var(--line); }
+@media (max-width: 760px) { [data-view=dex] .ghead { --stick: 52px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } [data-view=dex] .side { align-self: stretch; } }
 .gsb { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: color .15s, background .15s; }
 .gsb svg { width: 16px; height: 16px; display: block; }
 .gsb:hover:not(:disabled) { color: var(--fg); background: var(--accent-soft); }
