@@ -1,4 +1,8 @@
-<section class="view wrap doc" data-view="tuto" data-lang="fr" hidden>
+<section class="view wrap legal tuto" data-view="tuto" data-lang="fr" hidden>
+  <nav class="toc" aria-label="Sommaire">
+    <details open><summary>Sommaire</summary><ol></ol></details>
+  </nav>
+  <article class="doc">
   <p class="eyebrow">Tuto et outil · ancien joueur Rules</p>
   <h2 class="doc-h">Récupérer ses cartes Rules</h2>
   <p class="lede">Rules a fermé, mais tes cartes existent toujours sur la blockchain Starknet. Pour les retrouver, tout dépend du wallet que tu as utilisé fin 2023.</p>
@@ -32,7 +36,7 @@
     </div>
   </div>
 
-  <h3 class="sub">Avec quel wallet as-tu fait la migration ?</h3>
+  <h3 class="sub" data-toc="Choisir ta méthode">Avec quel wallet as-tu fait la migration ?</h3>
   <div class="seg tabs wsel" role="group" aria-label="Choix du wallet">
     <button type="button" data-w="rules" aria-pressed="false">Depuis ton wallet Rules</button>
     <button type="button" data-w="argent" aria-pressed="true">Depuis ton wallet Argent X (ex-Ready)</button>
@@ -124,7 +128,7 @@
       </li>
     </ol>
 
-    <h3 class="sub" id="fr-outil">L'outil : transférer tes cartes d'Argent X vers Ready</h3>
+    <h3 class="sub" id="fr-outil" data-toc="L'outil">L'outil : transférer tes cartes d'Argent X vers Ready</h3>
     <p>Il sert à une seule chose : faire passer tes cartes de l'<b>ancienne adresse Argent X</b> vers ton <b>Ready actuel</b>. Choisis la façon qui te convient.</p>
 
     <h3>A · Avec une IA qui agit sur ton ordinateur</h3>
@@ -252,7 +256,7 @@ Thank you</pre></div>
     <p class="hint">Pourquoi ça devrait marcher : un compte Braavos est un wallet normal, que Braavos sait encore mettre à jour. Ce qu'on ignore : si un compte de 2023 jamais réutilisé se restaure sans souci. Si tu y arrives, dis-le avec le bouton « Ça a marché » !</p>
   </div>
 
-  <div class="okbox" id="fr-ok">
+  <div class="okbox" id="fr-ok" data-toc="Ça a marché ?">
     <p class="okhead">Ça a marché pour <span class="okbig okcount">…</span> <span class="okword">utilisateurs</span></p>
     <h3>Et pour toi ?</h3>
     <p>Colle l'adresse qui a envoyé ou reçu tes cartes. Le site vérifie sur la blockchain qu'il y a eu un transfert de cartes Rules ces 60 derniers jours, puis ajoute 1.</p>
@@ -263,4 +267,5 @@ Thank you</pre></div>
     <p class="okmsg" role="status"></p>
     <p class="hint">Ton adresse n'est pas enregistrée, seulement une empreinte (un code tiré de l'adresse) pour ne pas compter deux fois la même personne.</p>
   </div>
+  </article>
 </section>

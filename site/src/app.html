@@ -699,6 +699,7 @@ const WALLETS = ["rules", "argent", "braavos"];
 function setWallet(w) {
   document.querySelectorAll(".wsel button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.w === w)));
   document.querySelectorAll(".wpanel").forEach(p => p.hidden = p.dataset.w !== w);
+  buildTutoToc();
 }
 document.querySelectorAll(".wsel button").forEach(b => b.addEventListener("click", () => {
   setWallet(b.dataset.w); history.replaceState(null, "", location.pathname + location.search + "#tuto/" + b.dataset.w);
@@ -812,6 +813,50 @@ document.querySelectorAll(".wsel button").forEach(b => b.addEventListener("click
     ask("start");
   }
 }
+// Sommaire du tuto (colonne de gauche) : reconstruit à chaque changement de méthode, car chaque wallet a ses propres chapitres.
+// Niveau 1 : grands titres ; niveau 2 : étapes et sous-parties qui suivent un grand titre dans le panneau du wallet.
+function buildTutoToc() {
+  const box = document.querySelector(`.tuto[data-lang="${LANG}"]`); if (!box) return;
+  const ol = box.querySelector(".toc ol"), doc = box.querySelector(".doc"), items = [];
+  const add = (el, lvl, label) => { if (!el.id) el.id = "tt-" + LANG + "-" + items.length; items.push([el, lvl, label || el.dataset.toc || el.textContent.trim()]); };
+  doc.querySelectorAll(":scope > h3.sub").forEach(h => add(h, 1));
+  const p = doc.querySelector(".wpanel:not([hidden])");
+  if (p) {
+    let under = false, n = 0;
+    p.querySelectorAll("h3, details.faq > summary").forEach(h => {
+      if (h.closest(".box")) return;
+      if (h.tagName === "SUMMARY") { under = false; return add(h, 1); }
+      if (h.classList.contains("sub")) { under = true; n = 0; return add(h, 1); }
+      const step = h.closest(".steps > li");
+      if (step) { n++; return add(h, under ? 2 : 1, n + ". " + h.textContent.trim()); }
+      add(h, under ? 2 : 1);
+    });
+  }
+  const ok = doc.querySelector(".okbox"); if (ok) add(ok, 1);
+  ol.innerHTML = "";
+  items.forEach(([el, lvl, label]) => {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + el.id; a.textContent = label; if (lvl === 2) li.className = "l2";
+    a.onclick = e => {
+      e.preventDefault();
+      if (matchMedia("(max-width: 760px)").matches) a.closest("details").open = false;
+      el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    li.appendChild(a); ol.appendChild(li);
+  });
+  tutoSpy();
+}
+function tutoSpy() {
+  const box = document.querySelector(`.tuto[data-lang="${LANG}"]`);
+  if (!box || box.hidden) return;
+  const as = [...box.querySelectorAll(".toc a")], y = 140;
+  let cur = as[0];
+  for (const a of as) { const el = document.getElementById(a.getAttribute("href").slice(1)); if (el && el.getBoundingClientRect().top <= y) cur = a; }
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = as[as.length - 1];
+  as.forEach(a => a.setAttribute("aria-current", String(a === cur)));
+  if (cur && !matchMedia("(max-width: 760px)").matches) { const t = box.querySelector(".toc"), r = cur.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (r.top < tr.top || r.bottom > tr.bottom) t.scrollTop += r.top - tr.top - 40; }
+}
+addEventListener("scroll", tutoSpy, { passive: true });
 // « Ça a marché ? » : le Worker vérifie un transfert de cartes récent sur l'adresse, puis compte (une fois par collection).
 function showOk(n) {
   document.querySelectorAll(".okcount").forEach(e => e.textContent = n.toLocaleString(LOC));
@@ -865,7 +910,7 @@ function route() {
   if (typeof fitHero === "function") requestAnimationFrame(fitHero);
 }
 // Sommaire de la page Informations : défilement doux vers la partie, et partie en cours surlignée.
-document.querySelectorAll(".toc a").forEach(a => a.addEventListener("click", e => {
+document.querySelectorAll('.legal[data-view="infos"] .toc a').forEach(a => a.addEventListener("click", e => {
   const sec = a.getAttribute("href").split("/")[1], el = $(LANG + "-" + sec);
   if (!el) return;
   e.preventDefault(); history.replaceState(null, "", "#infos/" + sec);
@@ -873,7 +918,7 @@ document.querySelectorAll(".toc a").forEach(a => a.addEventListener("click", e =
   el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }));
 function tocSpy() {
-  const box = document.querySelector(`.legal[data-lang="${LANG}"]`);
+  const box = document.querySelector(`.legal[data-view="infos"][data-lang="${LANG}"]`);
   if (!box || box.hidden) return;
   const hs = [...box.querySelectorAll("h3.sub[id]")], y = 140;
   let cur = hs[0];
@@ -895,7 +940,7 @@ function fitHero() {
 addEventListener("resize", fitHero);
 // /moi (profil privé de l'admin) s'ouvre directement sur le profil.
 if (window.RR_ME && MEA && !location.hash) history.replaceState(null, "", location.pathname + location.search + "#moi");
-addEventListener("hashchange", route); route(); tocSpy(); fitHero();
+addEventListener("hashchange", route); route(); tocSpy(); buildTutoToc(); fitHero();
 document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
   const el = $(b.dataset.copy);
   try { await navigator.clipboard.writeText(el.textContent); b.textContent = t("Copié", "Copied"); }
