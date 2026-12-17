@@ -18,7 +18,7 @@
     <p class="hint"><span data-en="Read-only: no signature, no transaction, and never your seed. The page only reads the public blockchain.">Lecture seule : aucune signature, aucune transaction, et jamais ta seed. La page lit seulement la blockchain publique.</span> <br><button type="button" class="linkish" id="demo" data-en="Try a sample collection">Essayer avec une collection d'exemple</button></p>
   </form>
   </div>
-  <div class="profile" id="profile" hidden><div class="cover"></div><div class="who"><div class="ava" id="ava"></div><div><div class="pname" id="pname"></div><div class="wallet" id="pwallet"></div><button type="button" class="linkish other" id="other" data-en="Look up another address">Voir une autre adresse</button> <button type="button" class="linkish other" id="wdis" hidden data-en="Disconnect wallet">Déconnecter le wallet</button></div></div></div>
+  <div class="profile" id="profile" hidden><div class="cover"></div><div class="who"><div class="ava" id="ava"></div><div><div class="pname" id="pname"></div><div class="wallet" id="pwallet"></div><button type="button" class="linkish other" id="other" data-en="Look up another address">Voir une autre adresse</button> <button type="button" class="linkish other" id="wdis" hidden data-en="Disconnect wallet">Déconnecter le wallet</button><div class="pbadges" id="pbadges" hidden></div></div></div></div>
   <div class="counter" id="stats"></div>
   <p class="status" id="status" role="status"></p>
   <details class="hist" id="hist" hidden><summary data-en="Account history">Historique du compte</summary><div id="histBody"></div></details>
@@ -41,7 +41,8 @@
     <button type="button" class="fclose" data-for="fbtn" data-en="Show results">Voir les résultats</button>
   </aside>
   <div class="gridwrap">
-    <div class="ghead"><span class="count" id="count"></span><button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fside"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-en="Filters">Filtres</span><b class="fn" hidden></b></button><select id="sort" aria-label="Tri"><option value="rar" data-en="Sort: rarity">Tri : rareté</option><option value="artist" data-en="Sort: name A → Z">Tri : nom A → Z</option><option value="artistZ" data-en="Sort: name Z → A">Tri : nom Z → A</option><option value="serial" data-en="Sort: serial ↑">Tri : n° de série ↑</option><option value="serialD" data-en="Sort: serial ↓">Tri : n° de série ↓</option><option value="season" data-en="Sort: season">Tri : saison</option><option value="qty" data-en="Sort: copies">Tri : exemplaires</option><option value="price" data-en="Sort: last sale price">Tri : dernier prix</option></select></div>
+    <div class="fullset" id="fullset" hidden></div>
+    <div class="ghead"><span class="count" id="count"></span><button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fside"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-en="Filters">Filtres</span><b class="fn" hidden></b></button><div class="gsize" id="gridSize"><button type="button" class="gsb" data-d="-1" aria-label="Cartes plus petites" title="Plus petites"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><input type="range" id="gridZoom" min="2" max="10" step="1" value="6" aria-label="Taille des cartes"><button type="button" class="gsb" data-d="1" aria-label="Cartes plus grandes" title="Plus grandes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/></svg></button><span class="gsn" id="gridZoomN"></span></div><select id="sort" aria-label="Tri"><option value="rar" data-en="Sort: rarity">Tri : rareté</option><option value="artist" data-en="Sort: name A → Z">Tri : nom A → Z</option><option value="artistZ" data-en="Sort: name Z → A">Tri : nom Z → A</option><option value="serial" data-en="Sort: serial ↑">Tri : n° de série ↑</option><option value="serialD" data-en="Sort: serial ↓">Tri : n° de série ↓</option><option value="season" data-en="Sort: season">Tri : saison</option><option value="qty" data-en="Sort: copies">Tri : exemplaires</option><option value="price" data-en="Sort: last sale price">Tri : dernier prix</option></select></div>
     <div class="grid" id="grid"></div>
   </div>
   </div>
@@ -180,7 +181,8 @@ async function load(addr) {
       return m ? { ...m, q: x.q, i } : { id: x.id, a: t("Carte non identifiée", "Unidentified card"), r: "C", n: serial, s: 0, q: x.q, i };
     });
     $("status").innerHTML = acc;
-    showLive(); stats(); fillArtists(); $("bar").hidden = false; render(); renderDex();
+    showLive(); stats(); profileBadges(); fillArtists(); $("bar").hidden = false; render(); renderDex();
+    loadDex().then(renderFullset);
     loadMarket().then(() => { stats(); if (state.sort === "price") render(); });
   } catch (e) {
     if (loaded !== addr) return;
@@ -496,6 +498,25 @@ $("dexSize").addEventListener("click", e => { const b = e.target.closest(".gsb")
 $("dexZoom").addEventListener("input", e => { dexCols = 12 - +e.target.value; try { localStorage.setItem(DZKEY, dexCols); } catch (x) {} applyDexZoom(); });
 addEventListener("resize", () => { if (!$("dexGrid").closest("[hidden]")) applyDexZoom(); });
 new ResizeObserver(() => applyDexZoom()).observe($("dexGrid"));
+// Même curseur pour la grille de la Collection et du Profil (réglage gardé à part).
+const GZKEY = "rr_gridcols"; let gridCols = 0; try { gridCols = +localStorage.getItem(GZKEY) || 0; } catch (e) {}
+function applyGridZoom() {
+  const g = $("grid"), z = $("gridZoom"); if (!g.clientWidth) return;
+  const max = Math.max(2, Math.min(10, Math.floor((g.clientWidth + 12) / 107)));
+  g.classList.remove("zoomed"); g.style.removeProperty("--cols");
+  const cur = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length || 4;
+  const n = gridCols ? Math.min(gridCols, max) : 0;
+  z.max = 12 - 2; z.min = 12 - max; z.value = 12 - (n || Math.min(cur, max)); z.disabled = max <= 2;
+  g.classList.toggle("zoomed", !!n); if (n) g.style.setProperty("--cols", n);
+  g.classList.toggle("small", (n || cur) >= 7 || (g.clientWidth / (n || cur)) < 130);
+  z.setAttribute("aria-label", t("Taille des cartes", "Card size"));
+  $("gridZoomN").textContent = `${n || Math.min(cur, max)} ${t("par ligne", "per row")}`;
+  z.style.setProperty("--p", (z.max - z.min ? (z.value - z.min) / (z.max - z.min) * 100 : 100) + "%");
+  $("gridSize").querySelectorAll(".gsb").forEach(b => b.disabled = z.disabled || (b.dataset.d < 0 ? +z.value <= +z.min : +z.value >= +z.max));
+}
+$("gridSize").addEventListener("click", e => { const b = e.target.closest(".gsb"); if (!b) return; const z = $("gridZoom"); z.value = +z.value + +b.dataset.d; z.dispatchEvent(new Event("input")); });
+$("gridZoom").addEventListener("input", e => { gridCols = 12 - +e.target.value; try { localStorage.setItem(GZKEY, gridCols); } catch (x) {} applyGridZoom(); });
+new ResizeObserver(() => applyGridZoom()).observe($("grid"));
 for (const [id, k] of [["dexSort", "sort"]]) $(id).addEventListener("change", e => { dexState[k] = e.target.value; if (k === "sort" && (e.target.value === "price" || e.target.value === "sales")) loadMarket().then(renderDex); renderDex(); });
 
 // C-Score estimé : chaque modèle différent compte selon le coefficient de sa rareté (sdk-core), × 1000.
@@ -519,6 +540,36 @@ function stats() {
   ];
   if (val > 0) st.push([fmtEth(val), t("ETH au dernier prix", "ETH at last price"), t("Somme des derniers prix de vente connus de chaque modèle sur le marché Rules. Indicatif : ce marché est fermé.", "Sum of the last known sale price of each model on the Rules market. Indicative only: that market is closed.")]);
   $("stats").innerHTML = st.map(([n, l, tt]) => `<div class="stat"${tt ? ` title="${esc(tt)}"` : ""}><b>${n}</b><small>${l}</small></div>`).join("");
+}
+// Profil : badges de la collection chargée (mêmes règles que le Dex : un palier par modèle selon le nombre
+// d'exemplaires, et # pour un modèle qui a au moins une carte à n° de série bas).
+function profileBadges() {
+  const q = {}, low = new Set();
+  for (const d of items) { if (d.r === "K") continue; const m = modelOf(d.id); q[m] = (q[m] || 0) + d.q; if (lowSerial(d)) low.add(m); }
+  const by = {}; for (const m in q) { const tr = tierOf(q[m]); if (tr) by[tr[2]] = (by[tr[2]] || 0) + 1; }
+  const row = [[BADGE.hash, low.size, LOW_HINT]].concat(TIERS.slice().reverse().map(([n, svg, k]) => [svg, by[k] || 0, t(`Palier ${n} : modèles possédés en ${n} exemplaires ou plus`, `Tier ${n}: models owned ${n} times or more`)]));
+  const total = row.reduce((s, r) => s + r[1], 0), box = $("pbadges");
+  box.hidden = !items.length;
+  box.innerHTML = `<div class="pbt">Badges <b>${total}</b></div><div class="pbl">${row.map(([svg, n, tt]) => `<span class="pb${n ? "" : " zero"}" title="${esc(tt)}">${svg}<b>${n}</b></span>`).join("")}</div>`;
+}
+// Onglet Cartes : où en est le fullset, par saison et par rareté (modèles différents possédés / modèles existants).
+const FS_R = ["C", "W", "H", "P", "L"];
+const FS_N = { C: t("Commune", "Common"), W: "Halloween", H: "Holo", P: t("Platine", "Platinium"), L: "Live" };
+function renderFullset() {
+  const box = $("fullset");
+  if (!items.length || state.kind !== "card") { box.hidden = true; return; }
+  const own = {}, seen = new Set();
+  for (const d of items) { if (d.r === "K") continue; const m = modelOf(d.id); if (seen.has(m)) continue; seen.add(m); const k = (d.s || 1) + d.r; own[k] = (own[k] || 0) + 1; }
+  const tot = {}; let ready = !!dex;
+  if (dex) for (const x of dex) { const h = hd[x.id]; if (!h) { ready = false; continue; } if (h.r === "K") continue; const k = (h.s || 1) + h.r; tot[k] = (tot[k] || 0) + 1; }
+  const seasons = [...new Set([...Object.keys(own), ...Object.keys(tot)].map(k => +k[0]))].sort();
+  box.hidden = false;
+  box.innerHTML = `<h3>${t("Fullset", "Full set")}<small>${t("cartes différentes possédées / cartes existantes", "distinct cards owned / existing cards")}${ready ? "" : " · " + t("calcul des totaux…", "counting totals…")}</small></h3>` + seasons.map(sn => {
+    const rs = FS_R.filter(r => own[sn + r] || tot[sn + r]);
+    const o = rs.reduce((s, r) => s + (own[sn + r] || 0), 0), n = rs.reduce((s, r) => s + (tot[sn + r] || 0), 0);
+    const cell = (cls, lab, a, b) => `<div class="fs ${cls}${b && a >= b ? " full" : ""}"><span class="fsl">${lab}</span><span class="fsn"><b>${a}</b><i>/${b || "…"}</i></span></div>`;
+    return `<div class="fsrow"><span class="fss">${t("Saison", "Season")} ${sn}</span>${rs.map(r => cell("r" + r, FS_N[r], own[sn + r] || 0, tot[sn + r])).join("")}${cell("tot", "Total", o, n)}</div>`;
+  }).join("");
 }
 function fillArtists() {
   const counts = {}; items.filter(d => d.r !== "K").forEach(d => counts[d.a] = (counts[d.a] || 0) + d.q);
@@ -624,6 +675,7 @@ function render() {
       <div class="meta"><div class="mrow"><strong>${esc(d.a)}</strong><em class="pill">${d.r === "K" ? "×" + d.q : "#" + d.n}</em></div><span class="msub">${RN[d.r]} · S${d.s}${d.r !== "K" && d.q > 1 ? " · ×" + d.q : ""}</span></div>
     </button>`).join("");
   $("count").textContent = `${view.length} ${state.kind === "pack" ? "packs" : t("cartes", "cards")}`;
+  renderFullset(); applyGridZoom();
   document.querySelectorAll("#grid .card").forEach(c => io.observe(c)); glowPacks($("grid"));
   for (const id of ["kind"]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[id])));
 }
