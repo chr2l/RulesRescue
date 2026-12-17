@@ -387,6 +387,13 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 [data-view=dex] .ghead, [data-view=explorer] .gridwrap > .ghead { position: sticky; top: var(--stick, 57px); z-index: 4; background: var(--bg); margin: 0 0 16px; padding: 10px 16px; box-shadow: 0 1px 0 var(--line); }
 @media (max-width: 760px) { [data-view=explorer] .gridwrap > .ghead { --stick: 99px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } }
 @media (max-width: 760px) { [data-view=dex] .ghead { --stick: 52px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } [data-view=dex] .side { align-self: stretch; } }
+/* Rulédex : badges en colonne sur le coin haut droit de la carte (# au-dessus, étoile dessous) */
+#dexGrid .card.dex { position: relative; }
+#dexGrid .card.dex .cbadges { position: absolute; top: -10px; right: -10px; height: auto; margin: 0; flex-direction: column; gap: 6px; z-index: 3; }
+#dexGrid .card.dex .cbadges > span { top: 0; width: 38px; height: 38px; }
+#dexGrid .card.dex > .cbadges + .meta { margin-top: -26px; }
+#dexGrid.small .card.dex .cbadges { top: -6px; right: -6px; gap: 4px; }
+#dexGrid.small .card.dex .cbadges > span { width: 24px; height: 24px; }
 .gsb { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: color .15s, background .15s; }
 .gsb svg { width: 16px; height: 16px; display: block; }
 .gsb:hover:not(:disabled) { color: var(--fg); background: var(--accent-soft); }
