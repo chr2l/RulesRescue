@@ -35,7 +35,9 @@
   <aside class="side" id="fside" aria-label="Filtres">
     <div class="fgroup" id="fSeason" role="group" aria-label="Saisons"><h4 data-en="Seasons">Saisons</h4><label class="chk"><input type="checkbox" value="1" checked><span data-en="Season 1">Saison 1</span></label><label class="chk"><input type="checkbox" value="2" checked><span data-en="Season 2">Saison 2</span></label></div>
     <hr>
-    <div class="fgroup" id="fRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label></div>
+    <div class="fgroup" id="fRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label><label class="chk dex-only" hidden><input type="checkbox" value="K" data-off><span>Pack</span></label></div>
+    <hr class="dex-only" hidden>
+    <div class="fgroup dex-only" hidden><h4 data-en="Ownership">Possession</h4><button type="button" class="gtog side-tog" id="ownShow" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-en="My cards">Mes cartes</span></button><div class="seg radios" id="ownSel" role="group" aria-label="Possession"><button type="button" data-v="all" aria-pressed="true" data-en="All">Toutes</button><button type="button" data-v="own" aria-pressed="false" data-en="Owned">Possédées</button><button type="button" data-v="miss" aria-pressed="false" data-en="Missing">Manquantes</button></div></div>
     <hr>
     <div class="fgroup"><h4 data-en="Artist">Artiste</h4><select id="artist" aria-label="Artiste"><option value="all">Tous les artistes</option></select></div>
     <a class="dl" id="dl" href="#" data-en="Download the list (JSON)">Télécharger la liste (JSON)</a>
@@ -58,7 +60,7 @@
   <aside class="side" id="dside" aria-label="Filtres">
     <div class="fgroup" id="dSeason" role="group" aria-label="Saisons"><h4 data-en="Seasons">Saisons</h4><label class="chk"><input type="checkbox" value="1" checked><span data-en="Season 1">Saison 1</span></label><label class="chk"><input type="checkbox" value="2" checked><span data-en="Season 2">Saison 2</span></label></div>
     <hr>
-    <div class="fgroup" id="dRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label><label class="chk"><input type="checkbox" value="K" checked><span>Pack</span></label></div>
+    <div class="fgroup" id="dRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label><label class="chk"><input type="checkbox" value="K" data-off><span>Pack</span></label></div>
     <hr>
     <div class="fgroup own-only"><h4 data-en="Ownership">Possession</h4><button type="button" class="gtog side-tog" id="dexShowOwn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-en="My cards">Mes cartes</span></button><div class="seg radios" id="dexOwn" role="group" aria-label="Possession"><button type="button" data-v="all" aria-pressed="true" data-en="All">Toutes</button><button type="button" data-v="own" aria-pressed="false" data-en="Owned">Possédées</button><button type="button" data-v="miss" aria-pressed="false" data-en="Missing">Manquantes</button></div></div>
     <button type="button" class="fclose" data-for="dfbtn" data-en="Show results">Voir les résultats</button>
@@ -121,7 +123,7 @@ function setMe(m) {
 }
 setMe(MEA);
 let items = [], view = [], cur = 0, mkt = null;
-const state = { kind: "card", rars: checked("fRar"), seasons: checked("fSeason"), artist: "all", sort: "rar" };
+const state = { own: "all", kind: "card", rars: checked("fRar"), seasons: checked("fSeason"), artist: "all", sort: "rar" };
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 const M128 = (1n << 128n) - 1n, modelOf = id => (BigInt(id) & M128).toString(16);
 const fmtEth = v => v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v.toPrecision(2);
@@ -584,12 +586,12 @@ function profileBadges() {
   box.hidden = !items.length;
   box.innerHTML = `<div class="pbt">Badges <b>${total}</b></div><div class="pbl">${row.map(([svg, n, tt]) => `<span class="pb${n ? "" : " zero"}" title="${esc(tt)}">${svg}<b>${n}</b></span>`).join("")}</div>`;
 }
-// Onglet Cartes : où en est le fullset, par saison et par rareté (modèles différents possédés / modèles existants).
+// Onglet Rulédex du profil : où en est le fullset, par saison et par rareté (modèles différents possédés / modèles existants).
 const FS_R = ["C", "W", "H", "P", "L"];
 const FS_N = { C: t("Commune", "Common"), W: "Halloween", H: "Holo", P: t("Platine", "Platinium"), L: "Live" };
 function renderFullset() {
   const box = $("fullset");
-  if (!items.length || state.kind !== "card") { box.hidden = true; return; }
+  if (!items.length || state.kind !== "dex") { box.hidden = true; return; }
   const own = {}, seen = new Set();
   for (const d of items) { if (d.r === "K") continue; const m = modelOf(d.id); if (seen.has(m)) continue; seen.add(m); const k = (d.s || 1) + d.r; own[k] = (own[k] || 0) + 1; }
   const tot = {}; let ready = !!dex;
@@ -598,9 +600,8 @@ function renderFullset() {
   box.hidden = false;
   box.innerHTML = `<h3>${t("Fullset", "Full set")}<small>${t("cartes différentes possédées / cartes existantes", "distinct cards owned / existing cards")}${ready ? "" : " · " + t("calcul des totaux…", "counting totals…")}</small></h3>` + seasons.map(sn => {
     const rs = FS_R.filter(r => own[sn + r] || tot[sn + r]);
-    const o = rs.reduce((s, r) => s + (own[sn + r] || 0), 0), n = rs.reduce((s, r) => s + (tot[sn + r] || 0), 0);
     const cell = (cls, lab, a, b) => `<div class="fs ${cls}${b && a >= b ? " full" : ""}"><span class="fsl">${lab}</span><span class="fsn"><b>${a}</b><i>/${b || "…"}</i></span></div>`;
-    return `<div class="fsrow"><span class="fss">${t("Saison", "Season")} ${sn}</span>${rs.map(r => cell("r" + r, FS_N[r], own[sn + r] || 0, tot[sn + r])).join("")}${cell("tot", "Total", o, n)}</div>`;
+    return `<div class="fsrow"><span class="fss">${t("Saison", "Season")} ${sn}</span>${rs.map(r => cell("r" + r, FS_N[r], own[sn + r] || 0, tot[sn + r])).join("")}</div>`;
   }).join("");
 }
 function fillArtists() {
@@ -698,6 +699,8 @@ function glowPacks(root) {
   });
 }
 const serialTxt = d => { const c = SCARCE[d.r]; return "#" + d.n + (c && c.max ? " / " + c.max : ""); };
+// Bouton « Mes cartes » du Rulédex du profil : même rôle que sur la page Rulédex (réglage gardé à part).
+let ownShow = true; try { ownShow = localStorage.getItem("rr_ownshow") !== "0"; } catch (e) {}
 // Onglet Rulédex du profil : tous les modèles du Dex, ceux de la collection chargée en couleur
 // (avec leurs badges), les autres en gris. Mêmes filtres de saison, rareté et artiste que l'onglet Cartes.
 function renderOwnDex() {
@@ -706,16 +709,21 @@ function renderOwnDex() {
   const owned = {}, low = {};
   items.forEach(d => { const m = modelOf(d.id); owned[m] = (owned[m] || 0) + d.q; if (lowSerial(d)) (low[m] = low[m] || []).push(d.n); });
   const loc = LOC.slice(0, 2);
-  const L = dex.map(x => { const h = hd[x.id] || {}; return { ...x, a: h.a || "…", r: h.r || "C", s: h.s || 0, q: owned[x.m] || 0 }; })
-    .filter(x => (x.r === "K" || state.rars.has(x.r)) && (!x.s || state.seasons.has(String(x.s))) && (state.artist === "all" || x.a === state.artist));
+  let L = dex.map(x => { const h = hd[x.id] || {}; return { ...x, a: h.a || "…", r: h.r || "C", s: h.s || 0, q: owned[x.m] || 0 }; })
+    .filter(x => state.rars.has(x.r) && (!x.s || state.seasons.has(String(x.s))) && (state.artist === "all" || x.a === state.artist));
   const by = { rar: (x, y) => RORD[x.r] - RORD[y.r] || x.a.localeCompare(y.a, loc), artistZ: (x, y) => y.a.localeCompare(x.a, loc), season: (x, y) => x.s - y.s || x.a.localeCompare(y.a, loc) || RORD[x.r] - RORD[y.r], qty: (x, y) => y.q - x.q || x.a.localeCompare(y.a, loc) }[state.sort] || ((x, y) => x.a.localeCompare(y.a, loc) || RORD[x.r] - RORD[y.r] || x.s - y.s);
+  const on = ownShow && items.length;
+  $("ownShow").setAttribute("aria-pressed", String(!!ownShow)); $("ownShow").disabled = !items.length;
+  document.querySelectorAll("#ownSel button").forEach(b => { b.disabled = !on; b.setAttribute("aria-pressed", String(b.dataset.v === state.own)); });
+  if (on && state.own !== "all") L = L.filter(x => (state.own === "own") === (x.q > 0));
   L.sort(by);
-  $("grid").innerHTML = L.map(x => { const tr = x.r !== "K" && tierOf(x.q), lo = x.q && low[x.m];
-    return `<div class="card dex ${x.q ? "own" : "miss"}" data-id="${x.id}"><div class="frame ${frameCls(x)}"><img src="${hd[x.id] ? hd[x.id].img : "/img/" + x.id}" alt="${esc(x.a)}" loading="lazy" decoding="async"></div>${tr || lo ? `<div class="cbadges">${tr ? `<span class="tier" title="${t("Palier", "Tier")} ${tr[2]}">${tr[1]}</span>` : ""}${lo ? `<span class="lowser" title="${t("N° de série bas", "Low serial")} : n° ${lo.slice().sort((a, b) => a - b).join(", ")}">${BADGE.hash}</span>` : ""}</div>` : ""}<div class="meta"><div class="mrow"><strong>${esc(x.a)}</strong>${x.q ? `<em class="pill">×${x.q}</em>` : ""}</div><span class="msub">${RN[x.r]} · S${x.s || "?"}</span></div></div>`; }).join("");
+  $("grid").innerHTML = L.map(x => { const tr = on && x.r !== "K" && tierOf(x.q), lo = on && x.q && low[x.m];
+    return `<div class="card dex ${!on ? "" : x.q ? "own" : "miss"}" data-id="${x.id}"><div class="frame ${frameCls(x)}"><img src="${hd[x.id] ? hd[x.id].img : "/img/" + x.id}" alt="${esc(x.a)}" loading="lazy" decoding="async"></div>${tr || lo ? `<div class="cbadges">${lo ? `<span class="lowser" title="${t("N° de série bas", "Low serial")} : n° ${lo.slice().sort((a, b) => a - b).join(", ")}">${BADGE.hash}</span>` : ""}${tr ? `<span class="tier" title="${t("Palier", "Tier")} ${tr[2]}">${tr[1]}</span>` : ""}</div>` : ""}<div class="meta"><div class="mrow"><strong>${esc(x.a)}</strong>${on && x.q ? `<em class="pill">×${x.q}</em>` : ""}</div><span class="msub">${RN[x.r]} · S${x.s || "?"}</span></div></div>`; }).join("");
   glowPacks($("grid"));
-  $("count").textContent = `${L.filter(x => x.q).length} / ${L.length} ${t("modèles possédés", "models owned")}`;
+  $("count").textContent = on && state.own === "all" ? `${L.filter(x => x.q).length} / ${L.length} ${t("modèles possédés", "models owned")}` : `${L.length} ${t("modèles", "models")}`;
 }
 function render() {
+  document.querySelectorAll("#fside .dex-only").forEach(l => l.hidden = state.kind !== "dex");
   if (state.kind === "dex") {
     renderOwnDex(); renderFullset(); applyGridZoom();
     for (const id of ["kind"]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[id])));
@@ -735,6 +743,8 @@ function render() {
   document.querySelectorAll("#grid .card").forEach(c => io.observe(c)); glowPacks($("grid"));
   for (const id of ["kind"]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[id])));
 }
+$("ownShow").addEventListener("click", () => { ownShow = !ownShow; try { localStorage.setItem("rr_ownshow", ownShow ? "1" : "0"); } catch (e) {} render(); });
+$("ownSel").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; state.own = b.dataset.v; render(); });
 $("fRar").addEventListener("change", () => { state.rars = checked("fRar"); render(); });
 $("fSeason").addEventListener("change", () => { state.seasons = checked("fSeason"); render(); });
 for (const id of ["kind"]) $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state[id] = b.dataset.v; render(); });
@@ -1091,7 +1101,7 @@ wAuto();
 if (q && normAddr(q)) { lookAddr = normAddr(q); $("addr").value = lookAddr; if (!meMode) load(lookAddr); }
 
 // Mobile : filtres dans un panneau repliable.
-function fcount(btn, ids) { const n = ids.reduce((k, id) => k + document.querySelectorAll(`#${id} label:not([hidden]) input:not(:checked)`).length, 0) + (btn === "fbtn" && state.artist !== "all" ? 1 : 0) + (btn === "dfbtn" && dexState.own !== "all" && dexShow ? 1 : 0); const b = $(btn).querySelector(".fn"); b.hidden = !n; b.textContent = n; }
+function fcount(btn, ids) { const n = ids.reduce((k, id) => k + [...document.querySelectorAll(`#${id} label:not([hidden]) input`)].filter(e => e.checked === e.hasAttribute("data-off")).length, 0) + (btn === "fbtn" && state.artist !== "all" ? 1 : 0) + (btn === "fbtn" && state.kind === "dex" && ownShow && state.own !== "all" ? 1 : 0) + (btn === "dfbtn" && dexState.own !== "all" && dexShow ? 1 : 0); const b = $(btn).querySelector(".fn"); b.hidden = !n; b.textContent = n; }
 for (const [btn, side, ids] of [["fbtn", "fside", ["fRar", "fSeason"]], ["dfbtn", "dside", ["dRar", "dSeason"]]]) {
   const toggle = open => { $(side).classList.toggle("open", open); $(btn).setAttribute("aria-expanded", String(open)); };
   $(btn).onclick = () => toggle(!$(side).classList.contains("open"));

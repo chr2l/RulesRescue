@@ -148,6 +148,8 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 40px; font-famil
 .card.dex { cursor: default; } .card.dex.miss .frame { filter: grayscale(1) brightness(.45); }
 .card.dex.miss:hover .frame { filter: grayscale(.4) brightness(.8); }
 .me .lookup { display: none; }
+/* Profil : pas de tuiles de stats, de ligne « Compte … » ni d'historique (indiqués ailleurs) ; les messages de chargement et d'erreur restent. */
+.me #stats, .me #hist, .me #status:has(a) { display: none !important; }
 .loaded header { padding-top: 16px; }
 .loaded [data-view=explorer] > header { padding-top: 0; }
 .loaded .profile { order: -1; }
@@ -382,7 +384,8 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .side-tog { width: 100%; margin: 0 0 10px; justify-content: flex-start; }
 .side-tog:disabled { opacity: .45; cursor: default; }
 .seg.radios button:disabled { opacity: .4; cursor: default; }
-[data-view=dex] .ghead { position: sticky; top: var(--stick, 57px); z-index: 4; background: var(--bg); margin: 0 0 16px; padding: 10px 16px; box-shadow: 0 1px 0 var(--line); }
+[data-view=dex] .ghead, [data-view=explorer] .gridwrap > .ghead { position: sticky; top: var(--stick, 57px); z-index: 4; background: var(--bg); margin: 0 0 16px; padding: 10px 16px; box-shadow: 0 1px 0 var(--line); }
+@media (max-width: 760px) { [data-view=explorer] .gridwrap > .ghead { --stick: 99px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } }
 @media (max-width: 760px) { [data-view=dex] .ghead { --stick: 52px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } [data-view=dex] .side { align-self: stretch; } }
 /* Rulédex : badges en colonne sur le coin haut droit de la carte (# au-dessus, étoile dessous) */
 #dexGrid .card.dex { position: relative; }
@@ -422,6 +425,12 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 #grid.small .mrow strong { font-size: 13px; } #grid.small .mrow .pill { font-size: 11px; padding: 2px 4px; }
 #grid.small .msub { font-size: 11px !important; }
 #grid.small .cbadges > span { width: 22px; height: 22px; top: -4px; }
+/* Rulédex du profil : badges en colonne sur le coin haut droit de la carte, comme sur Rules */
+#grid .card.dex { position: relative; }
+#grid .card.dex .cbadges { position: absolute; top: -10px; right: -10px; height: auto; margin: 0; flex-direction: column; gap: 6px; }
+#grid .card.dex .cbadges > span { top: 0; width: 38px; height: 38px; }
+#grid .card.dex .cbadges + .meta { margin-top: 0; }
+#grid.small .card.dex .cbadges { top: -6px; right: -6px; gap: 4px; } #grid.small .card.dex .cbadges > span { width: 24px; height: 24px; top: 0; }
 /* Profil : badges */
 .pbadges { margin-top: 14px; display: grid; gap: 8px; }
 .pbt { font: 500 15px/1 var(--body); color: var(--muted); } .pbt b { color: var(--fg); font-weight: 700; margin-left: 4px; }
@@ -436,12 +445,12 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .fullset h3 small { font: 400 13px/1.2 var(--body); color: var(--muted); }
 .fsrow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
 .fss { flex: none; width: 76px; align-self: center; font: 500 13px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.fs { --c: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 150px; padding: 8px 14px 8px 18px; background: var(--surface); border: 2px solid var(--c); border-left-width: 8px; border-radius: 8px; }
+.fs { --c: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 200px; width: 200px; padding: 8px 14px 8px 18px; background: var(--surface); border: 2px solid var(--c); border-left-width: 8px; border-radius: 8px; }
 .fs.rW { --c: var(--hallo); } .fs.rH { --c: var(--holo); } .fs.rP { --c: var(--plat); } .fs.rL { --c: #ff6b4a; } .fs.tot { --c: var(--line); }
 .fsl { font: 600 14px/1.1 var(--body); }
 .fsn { white-space: nowrap; font-variant-numeric: tabular-nums; } .fsn b { font: 700 22px/1 var(--body); } .fsn i { font: 600 16px/1 var(--body); font-style: normal; color: var(--muted); margin-left: 2px; }
 .fs.full { background: color-mix(in srgb, var(--c) 14%, var(--surface)); } .fs.full .fsn i { color: var(--fg); }
-@media (max-width: 760px) { .fullset { margin: 0 0 16px; } .fss { width: 100%; } .fs { flex: 1 1 calc(50% - 8px); min-width: 0; padding: 6px 10px 6px 12px; } .fsn b { font-size: 18px; } }
+@media (max-width: 760px) { .fullset { margin: 0 0 16px; } .fss { width: 100%; } .fs { flex: 0 0 calc(50% - 4px); width: auto; min-width: 0; padding: 6px 10px 6px 12px; } .fsn b { font-size: 18px; } }
 @media (max-width: 760px) { .ghead:has(.gsize) { flex-wrap: wrap; } .ghead:has(.gsize)::after { content: ""; order: 3; flex: 0 0 100%; height: 0; } .ghead .gtog { order: 4; width: 44px; height: 44px; padding: 0; margin: 0; justify-content: center; } .ghead .gtog span { display: none; } .ghead .gsize { order: 5; flex: 1 1 0%; min-width: 0; height: 44px; margin: 0; } .gsize input[type=range] { flex: 1; width: auto; } .gsb { width: 32px; height: 32px; } .ghead .gsn { padding: 5px 7px; } }
 
 .layout .grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px !important; }
