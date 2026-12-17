@@ -598,11 +598,11 @@ function renderFullset() {
   if (dex) for (const x of dex) { const h = hd[x.id]; if (!h) { ready = false; continue; } if (h.r === "K") continue; const k = (h.s || 1) + h.r; tot[k] = (tot[k] || 0) + 1; }
   const seasons = [...new Set([...Object.keys(own), ...Object.keys(tot)].map(k => +k[0]))].sort();
   box.hidden = false;
-  box.innerHTML = `<h3>${t("Fullset", "Full set")}<small>${t("cartes différentes possédées / cartes existantes", "distinct cards owned / existing cards")}${ready ? "" : " · " + t("calcul des totaux…", "counting totals…")}</small></h3>` + seasons.map(sn => {
+  box.innerHTML = `<h3>${t("Fullset", "Full set")}<small>${t("cartes différentes possédées / cartes existantes", "distinct cards owned / existing cards")}${ready ? "" : " · " + t("calcul des totaux…", "counting totals…")}</small></h3><div class="fsseas">` + seasons.map(sn => {
     const rs = FS_R.filter(r => own[sn + r] || tot[sn + r]);
     const cell = (cls, lab, a, b) => `<div class="fs ${cls}${b && a >= b ? " full" : ""}"><span class="fsl">${lab}</span><span class="fsn"><b>${a}</b><i>/${b || "…"}</i></span></div>`;
-    return `<div class="fsrow"><span class="fss">${t("Saison", "Season")} ${sn}</span>${rs.map(r => cell("r" + r, FS_N[r], own[sn + r] || 0, tot[sn + r])).join("")}</div>`;
-  }).join("");
+    return `<div class="fsrow"><span class="fss">${t("Saison", "Season")} ${sn}</span><div class="fsbox">${rs.map(r => cell("r" + r, FS_N[r], own[sn + r] || 0, tot[sn + r])).join("")}</div></div>`;
+  }).join("") + `</div>`;
 }
 function fillArtists() {
   const counts = {}; items.filter(d => d.r !== "K").forEach(d => counts[d.a] = (counts[d.a] || 0) + d.q);

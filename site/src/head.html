@@ -70,7 +70,7 @@ main { padding-block: 24px 64px; }
 .meta strong { font-weight: 700; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
 .meta span { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .pill { font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 3px 5px; border: 1px solid currentColor; }
-.r-C { color: var(--muted); } .r-H { color: var(--holo); } .r-P { color: var(--plat); } .r-W { color: var(--hallo); } .r-L { color: #ff6b4a; } .r-K { color: var(--accent); }
+.r-C { color: var(--muted); } .r-H { color: var(--holo); } .r-P { color: var(--plat); } .r-W { color: var(--hallo); } .r-L { color: #a3a3a8; } .r-K { color: var(--accent); }
 .empty { padding: 48px 0; color: var(--muted); font-family: var(--mono); }
 
 /* Fiche */
@@ -439,18 +439,20 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .pb svg { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .pb.zero { opacity: .35; }
 @media (max-width: 560px) { .pbl { justify-content: center; } }
-/* Onglet Cartes : fullset par saison et rareté */
+/* Rulédex du profil : fullset, une colonne par saison, côte à côte */
 .fullset { margin: 0 16px 20px; display: grid; gap: 10px; }
 .fullset h3 { margin: 0; font: 600 16px/1.2 var(--body); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .fullset h3 small { font: 400 13px/1.2 var(--body); color: var(--muted); }
-.fsrow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
-.fss { flex: none; width: 76px; align-self: center; font: 500 13px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.fs { --c: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 200px; width: 200px; padding: 8px 14px 8px 18px; background: var(--surface); border: 2px solid var(--c); border-left-width: 8px; border-radius: 8px; }
-.fs.rW { --c: var(--hallo); } .fs.rH { --c: var(--holo); } .fs.rP { --c: var(--plat); } .fs.rL { --c: #ff6b4a; } .fs.tot { --c: var(--line); }
+.fsseas { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.fsrow { flex: 0 1 auto; max-width: 100%; display: grid; gap: 8px; align-content: start; }
+.fsbox { display: flex; flex-wrap: wrap; gap: 8px; }
+.fss { font: 500 13px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.fs { --c: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 170px; width: 170px; padding: 8px 14px 8px 18px; background: var(--surface); border: 2px solid var(--c); border-left-width: 8px; border-radius: 8px; }
+.fs.rW { --c: var(--hallo); } .fs.rH { --c: var(--holo); } .fs.rP { --c: var(--plat); } .fs.rL { --c: #55555b; background: radial-gradient(circle, rgba(255,255,255,.7) .6px, transparent 1.1px) 0 0 / 7px 7px, radial-gradient(circle, rgba(255,255,255,.4) .5px, transparent 1px) 3.5px 3.5px / 7px 7px, #1d1d20; } .fs.tot { --c: var(--line); }
 .fsl { font: 600 14px/1.1 var(--body); }
 .fsn { white-space: nowrap; font-variant-numeric: tabular-nums; } .fsn b { font: 700 22px/1 var(--body); } .fsn i { font: 600 16px/1 var(--body); font-style: normal; color: var(--muted); margin-left: 2px; }
 .fs.full { background: color-mix(in srgb, var(--c) 14%, var(--surface)); } .fs.full .fsn i { color: var(--fg); }
-@media (max-width: 760px) { .fullset { margin: 0 0 16px; } .fss { width: 100%; } .fs { flex: 0 0 calc(50% - 4px); width: auto; min-width: 0; padding: 6px 10px 6px 12px; } .fsn b { font-size: 18px; } }
+@media (max-width: 760px) { .fullset { margin: 0 0 16px; } .fsseas { display: grid; gap: 14px; } .fss { width: 100%; } .fs { flex: 0 0 calc(50% - 4px); width: auto; min-width: 0; padding: 6px 10px 6px 12px; } .fsn b { font-size: 18px; } }
 @media (max-width: 760px) { .ghead:has(.gsize) { flex-wrap: wrap; } .ghead:has(.gsize)::after { content: ""; order: 3; flex: 0 0 100%; height: 0; } .ghead .gtog { order: 4; width: 44px; height: 44px; padding: 0; margin: 0; justify-content: center; } .ghead .gtog span { display: none; } .ghead .gsize { order: 5; flex: 1 1 0%; min-width: 0; height: 44px; margin: 0; } .gsize input[type=range] { flex: 1; width: auto; } .gsb { width: 32px; height: 32px; } .ghead .gsn { padding: 5px 7px; } }
 
 .layout .grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px !important; }
