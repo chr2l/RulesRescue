@@ -69,14 +69,37 @@ async function transfers(addr) {
   });
 }
 
-async function holdings(addr) {
+// Solde net (reçus − envoyés) par carte sur une liste de transferts.
+function netBalances(addr, tr) {
   const me = BigInt(addr), bal = new Map();
-  for (const t of (await transfers(addr)).tr) {
+  for (const t of tr) {
     const q = Number(t.quantity || 1), id = t.tokenId;
     if (BigInt(t.toAddress) === me) bal.set(id, (bal.get(id) || 0) + q);
     if (BigInt(t.fromAddress) === me) bal.set(id, (bal.get(id) || 0) - q);
   }
-  return [...bal].filter(([, q]) => q > 0);
+  return bal;
+}
+
+// Un morceau de l'historique d'une adresse (au plus CHUNK_PAGES pages de Voyager), pour rester sous la limite
+// de 50 appels par visite de Cloudflare. La page appelle /api/cards plusieurs fois avec « from » et additionne
+// les soldes partiels : une grosse collection est ainsi lue en entier (avant : coupée aux 750 derniers transferts).
+const CHUNK_PAGES = 35;
+async function chunk(addr, from) {
+  return cached("chunk-v1-" + addr + "-" + (from || ""), 300, async () => {
+    const tr = [];
+    let path = from || `/nft-transfers?contractAddress=${addr}&type=erc1155&limit=100`, pages = 0, next = null;
+    while (path) {
+      if (pages >= CHUNK_PAGES) { next = path; break; }
+      pages++;
+      const j = JSON.parse(await vfetch(path)), items = j.items || [];
+      if (!items.length) break;
+      for (const t of items) if (BigInt(t.nftContractAddress) === BigInt(CONTRACT)) tr.push(t);
+      const nx = j.pagination && j.pagination.next ? vpath(j.pagination.next) : null;
+      path = nx && nx !== vpath(path) ? nx : null;
+    }
+    console.log("chunk", { pages, n: tr.length, more: !!next });
+    return { items: [...netBalances(addr, tr)].map(([id, q]) => ({ id, q })), n: tr.length, next };
+  });
 }
 
 async function meta(id) {
@@ -300,12 +323,18 @@ export default {
       if (u.pathname === "/api/cards") {
         const raw = u.searchParams.get("address") || "";
         if (!/^0x[0-9a-fA-F]{1,64}$/.test(raw)) return json({ error: "adresse invalide" }, 400);
-        const addr = norm(raw), h = await holdings(addr);
+        const addr = norm(raw);
         if (u.searchParams.get("format") === "ids") {
+          const { tr, more } = await transfers(addr);
+          if (more) return json({ error: "trop de transferts pour cette adresse : utilise le bouton « Télécharger la liste (JSON) » sur la page Collection" }, 413);
+          const h = [...netBalances(addr, tr)].filter(([, q]) => q > 0);
           return new Response(JSON.stringify(h.map(([id, q]) => ({ id, q }))), {
             headers: { "content-type": "application/json", "content-disposition": "attachment; filename=cartes.json" } });
         }
-        return json({ address: addr, deployed: await deployedAt(addr), items: h.map(([id, q]) => ({ id, q })) });
+        const from = u.searchParams.get("from") || "";
+        if (from && (!vpath(from).startsWith("/nft-transfers?") || from.length > 800)) return json({ error: "suite invalide" }, 400);
+        const c = await chunk(addr, from && vpath(from));
+        return json(from ? c : { address: addr, deployed: await deployedAt(addr), ...c });
       }
       if (u.pathname === "/api/history") {
         const raw = u.searchParams.get("address") || "";

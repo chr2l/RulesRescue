@@ -146,14 +146,28 @@ async function load(addr) {
   $("grid").innerHTML = ""; $("stats").innerHTML = ""; $("bar").hidden = true; $("empty").hidden = true;
   accHistory(addr); profile(addr); document.body.classList.add("loaded"); loadMarket();
   try {
-    const r = await fetch("/api/cards?address=" + addr);
-    const j = await r.json();
-    if (loaded !== addr) return; // une autre adresse a été demandée entre-temps
-    if (!r.ok) throw new Error(j.error || r.status);
-    const held = j.items;
-    $("dl").href = "/api/cards?address=" + addr + "&format=ids";
-    const deployed = j.deployed ? t("déployé", "deployed") : t("jamais déployé (normal pour un compte de migration Rules)", "never deployed (normal for a Rules migration account)");
-    const acc = `${t("Compte", "Account")} <a href="https://voyager.online/contract/${addr}" target="_blank" rel="noopener">${addr.slice(0, 8)}…${addr.slice(-6)}</a> · ${deployed}.`;
+    // L'historique est lu par morceaux (le serveur ne peut pas tout lire d'un coup pour une grosse collection) :
+    // on additionne les soldes partiels de chaque morceau.
+    const bal = new Map(); let from = "", first = null, nTr = 0, guard = 0;
+    do {
+      const r = await fetch("/api/cards?address=" + addr + (from ? "&from=" + encodeURIComponent(from) : ""));
+      const j = await r.json();
+      if (loaded !== addr) return; // une autre adresse a été demandée entre-temps
+      if (!r.ok) throw new Error(j.error || r.status);
+      if (!first) first = j;
+      for (const x of j.items) bal.set(x.id, (bal.get(x.id) || 0) + x.q);
+      nTr += j.n;
+      if (j.next === from) { from = ""; break; }
+      from = j.next || "";
+      if (from) $("status").textContent = `${t("Lecture de l'historique…", "Reading the history…")} ${nTr} ${t("transferts", "transfers")}`;
+    } while (from && ++guard < 60);
+    const cut = !!from;
+    const held = [...bal].filter(([, q]) => q > 0).map(([id, q]) => ({ id, q }));
+    $("dl").href = URL.createObjectURL(new Blob([JSON.stringify(held)], { type: "application/json" }));
+    $("dl").download = "cartes.json";
+    const deployed = first.deployed ? t("déployé", "deployed") : t("jamais déployé (normal pour un compte de migration Rules)", "never deployed (normal for a Rules migration account)");
+    const acc = `${t("Compte", "Account")} <a href="https://voyager.online/contract/${addr}" target="_blank" rel="noopener">${addr.slice(0, 8)}…${addr.slice(-6)}</a> · ${deployed}.`
+      + (cut ? " <b>" + t("Historique trop long : la liste peut être incomplète.", "History too long: the list may be incomplete.") + "</b>" : "");
     $("status").innerHTML = held.length ? acc : "";
     if (!held.length) {
       items = [];
