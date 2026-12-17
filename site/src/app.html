@@ -29,6 +29,7 @@
     <button type="button" data-v="card" aria-pressed="true" data-en="Cards">Cartes</button>
     <button type="button" data-v="pack" aria-pressed="false">Packs</button>
     <button type="button" data-v="low" aria-pressed="false" title="N° de série bas (≤ 20 holo/platinium, ≤ 100 common/halloween)" data-en="Low serials">N° bas</button>
+    <button type="button" data-v="dex" aria-pressed="false" title="Toutes les cartes existantes : possédées en couleur, manquantes en gris" data-en="Rulédex">Rulédex</button>
   </div>
   <div class="wrap layout">
   <aside class="side" id="fside" aria-label="Filtres">
@@ -182,7 +183,7 @@ async function load(addr) {
     });
     $("status").innerHTML = acc;
     showLive(); stats(); profileBadges(); fillArtists(); $("bar").hidden = false; render(); renderDex();
-    loadDex().then(renderFullset);
+    loadDex().then(() => { renderFullset(); if (state.kind === "dex") render(); });
     loadMarket().then(() => { stats(); if (state.sort === "price") render(); });
   } catch (e) {
     if (loaded !== addr) return;
@@ -664,7 +665,29 @@ function glowPacks(root) {
   });
 }
 const serialTxt = d => { const c = SCARCE[d.r]; return "#" + d.n + (c && c.max ? " / " + c.max : ""); };
+// Onglet Rulédex du profil : tous les modèles du Dex, ceux de la collection chargée en couleur
+// (avec leurs badges), les autres en gris. Mêmes filtres de saison, rareté et artiste que l'onglet Cartes.
+function renderOwnDex() {
+  view = [];
+  if (!dex) { $("grid").innerHTML = ""; $("count").textContent = t("Chargement du Rulédex…", "Loading the Rulédex…"); return; }
+  const owned = {}, low = {};
+  items.forEach(d => { const m = modelOf(d.id); owned[m] = (owned[m] || 0) + d.q; if (lowSerial(d)) (low[m] = low[m] || []).push(d.n); });
+  const loc = LOC.slice(0, 2);
+  const L = dex.map(x => { const h = hd[x.id] || {}; return { ...x, a: h.a || "…", r: h.r || "C", s: h.s || 0, q: owned[x.m] || 0 }; })
+    .filter(x => (x.r === "K" || state.rars.has(x.r)) && (!x.s || state.seasons.has(String(x.s))) && (state.artist === "all" || x.a === state.artist));
+  const by = { rar: (x, y) => RORD[x.r] - RORD[y.r] || x.a.localeCompare(y.a, loc), artistZ: (x, y) => y.a.localeCompare(x.a, loc), season: (x, y) => x.s - y.s || x.a.localeCompare(y.a, loc) || RORD[x.r] - RORD[y.r], qty: (x, y) => y.q - x.q || x.a.localeCompare(y.a, loc) }[state.sort] || ((x, y) => x.a.localeCompare(y.a, loc) || RORD[x.r] - RORD[y.r] || x.s - y.s);
+  L.sort(by);
+  $("grid").innerHTML = L.map(x => { const tr = x.r !== "K" && tierOf(x.q), lo = x.q && low[x.m];
+    return `<div class="card dex ${x.q ? "own" : "miss"}" data-id="${x.id}"><div class="frame ${frameCls(x)}"><img src="${hd[x.id] ? hd[x.id].img : "/img/" + x.id}" alt="${esc(x.a)}" loading="lazy" decoding="async"></div>${tr || lo ? `<div class="cbadges">${tr ? `<span class="tier" title="${t("Palier", "Tier")} ${tr[2]}">${tr[1]}</span>` : ""}${lo ? `<span class="lowser" title="${t("N° de série bas", "Low serial")} : n° ${lo.slice().sort((a, b) => a - b).join(", ")}">${BADGE.hash}</span>` : ""}</div>` : ""}<div class="meta"><div class="mrow"><strong>${esc(x.a)}</strong>${x.q ? `<em class="pill">×${x.q}</em>` : ""}</div><span class="msub">${RN[x.r]} · S${x.s || "?"}</span></div></div>`; }).join("");
+  glowPacks($("grid"));
+  $("count").textContent = `${L.filter(x => x.q).length} / ${L.length} ${t("modèles possédés", "models owned")}`;
+}
 function render() {
+  if (state.kind === "dex") {
+    renderOwnDex(); renderFullset(); applyGridZoom();
+    for (const id of ["kind"]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[id])));
+    return;
+  }
   view = filtered();
   $("grid").innerHTML = view.map((d, k) => `
     <button class="card" type="button" data-k="${k}" data-id="${d.id}">
@@ -737,7 +760,7 @@ async function openAt(k) {
   if (!$("dlg").open) $("dlg").showModal();
   if (d.r !== "K") provenance(d); else $("prov").innerHTML = "";
 }
-$("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openAt(+c.dataset.k); });
+$("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c && c.dataset.k) openAt(+c.dataset.k); });
 $("dlgClose").onclick = () => $("dlg").close();
 $("dlg").addEventListener("close", () => { $("sheet").innerHTML = ""; });
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
