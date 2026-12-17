@@ -35,7 +35,7 @@
   <aside class="side" id="fside" aria-label="Filtres">
     <div class="fgroup" id="fSeason" role="group" aria-label="Saisons"><h4 data-en="Seasons">Saisons</h4><label class="chk"><input type="checkbox" value="1" checked><span data-en="Season 1">Saison 1</span></label><label class="chk"><input type="checkbox" value="2" checked><span data-en="Season 2">Saison 2</span></label></div>
     <hr>
-    <div class="fgroup" id="fRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label></div>
+    <div class="fgroup" id="fRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label><label class="chk dex-only" hidden><input type="checkbox" value="K" data-off><span>Pack</span></label></div>
     <hr>
     <div class="fgroup"><h4 data-en="Artist">Artiste</h4><select id="artist" aria-label="Artiste"><option value="all">Tous les artistes</option></select></div>
     <a class="dl" id="dl" href="#" data-en="Download the list (JSON)">Télécharger la liste (JSON)</a>
@@ -58,7 +58,7 @@
   <aside class="side" id="dside" aria-label="Filtres">
     <div class="fgroup" id="dSeason" role="group" aria-label="Saisons"><h4 data-en="Seasons">Saisons</h4><label class="chk"><input type="checkbox" value="1" checked><span data-en="Season 1">Saison 1</span></label><label class="chk"><input type="checkbox" value="2" checked><span data-en="Season 2">Saison 2</span></label></div>
     <hr>
-    <div class="fgroup" id="dRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label><label class="chk"><input type="checkbox" value="K" checked><span>Pack</span></label></div>
+    <div class="fgroup" id="dRar" role="group" aria-label="Raretés"><h4 data-en="Rarities">Raretés</h4><label class="chk"><input type="checkbox" value="C" checked><span data-en="Common">Commune</span></label><label class="chk"><input type="checkbox" value="P" checked><span data-en="Platinium">Platine</span></label><label class="chk"><input type="checkbox" value="W" checked><span>Halloween</span></label><label class="chk"><input type="checkbox" value="H" checked><span>Holo</span></label><label class="chk" data-v="L" hidden><input type="checkbox" value="L" checked><span>Live</span></label><label class="chk"><input type="checkbox" value="K" data-off><span>Pack</span></label></div>
     <hr>
     <div class="fgroup own-only"><h4 data-en="Ownership">Possession</h4><div class="seg radios" id="dexOwn" role="group" aria-label="Possession"><button type="button" data-v="all" aria-pressed="true" data-en="All">Toutes</button><button type="button" data-v="own" aria-pressed="false" data-en="Owned">Possédées</button><button type="button" data-v="miss" aria-pressed="false" data-en="Missing">Manquantes</button></div></div>
     <button type="button" class="fclose" data-for="dfbtn" data-en="Show results">Voir les résultats</button>
@@ -706,7 +706,7 @@ function renderOwnDex() {
   items.forEach(d => { const m = modelOf(d.id); owned[m] = (owned[m] || 0) + d.q; if (lowSerial(d)) (low[m] = low[m] || []).push(d.n); });
   const loc = LOC.slice(0, 2);
   const L = dex.map(x => { const h = hd[x.id] || {}; return { ...x, a: h.a || "…", r: h.r || "C", s: h.s || 0, q: owned[x.m] || 0 }; })
-    .filter(x => (x.r === "K" || state.rars.has(x.r)) && (!x.s || state.seasons.has(String(x.s))) && (state.artist === "all" || x.a === state.artist));
+    .filter(x => state.rars.has(x.r) && (!x.s || state.seasons.has(String(x.s))) && (state.artist === "all" || x.a === state.artist));
   const by = { rar: (x, y) => RORD[x.r] - RORD[y.r] || x.a.localeCompare(y.a, loc), artistZ: (x, y) => y.a.localeCompare(x.a, loc), season: (x, y) => x.s - y.s || x.a.localeCompare(y.a, loc) || RORD[x.r] - RORD[y.r], qty: (x, y) => y.q - x.q || x.a.localeCompare(y.a, loc) }[state.sort] || ((x, y) => x.a.localeCompare(y.a, loc) || RORD[x.r] - RORD[y.r] || x.s - y.s);
   L.sort(by);
   $("grid").innerHTML = L.map(x => { const tr = x.r !== "K" && tierOf(x.q), lo = x.q && low[x.m];
@@ -715,6 +715,7 @@ function renderOwnDex() {
   $("count").textContent = `${L.filter(x => x.q).length} / ${L.length} ${t("modèles possédés", "models owned")}`;
 }
 function render() {
+  document.querySelectorAll("#fRar .dex-only").forEach(l => l.hidden = state.kind !== "dex");
   if (state.kind === "dex") {
     renderOwnDex(); renderFullset(); applyGridZoom();
     for (const id of ["kind"]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[id])));
@@ -1090,7 +1091,7 @@ wAuto();
 if (q && normAddr(q)) { lookAddr = normAddr(q); $("addr").value = lookAddr; if (!meMode) load(lookAddr); }
 
 // Mobile : filtres dans un panneau repliable.
-function fcount(btn, ids) { const n = ids.reduce((k, id) => k + document.querySelectorAll(`#${id} label:not([hidden]) input:not(:checked)`).length, 0) + (btn === "fbtn" && state.artist !== "all" ? 1 : 0) + (btn === "dfbtn" && dexState.own !== "all" ? 1 : 0); const b = $(btn).querySelector(".fn"); b.hidden = !n; b.textContent = n; }
+function fcount(btn, ids) { const n = ids.reduce((k, id) => k + [...document.querySelectorAll(`#${id} label:not([hidden]) input`)].filter(e => e.checked === e.hasAttribute("data-off")).length, 0) + (btn === "fbtn" && state.artist !== "all" ? 1 : 0) + (btn === "dfbtn" && dexState.own !== "all" ? 1 : 0); const b = $(btn).querySelector(".fn"); b.hidden = !n; b.textContent = n; }
 for (const [btn, side, ids] of [["fbtn", "fside", ["fRar", "fSeason"]], ["dfbtn", "dside", ["dRar", "dSeason"]]]) {
   const toggle = open => { $(side).classList.toggle("open", open); $(btn).setAttribute("aria-expanded", String(open)); };
   $(btn).onclick = () => toggle(!$(side).classList.contains("open"));
