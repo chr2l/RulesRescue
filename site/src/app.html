@@ -721,14 +721,18 @@ function showLookup() {
 let lastView = "";
 // Tuto : un panneau par wallet de migration (Rules, Argent X, Braavos), le même dans les deux langues.
 const WALLETS = ["rules", "argent", "braavos"];
+// Le choix se fait dans le schéma « Où sont tes cartes ? » : la case choisie reste cerclée et son panneau s'affiche dessous.
+const METHOD = { rules: t("ton wallet Rules", "your Rules wallet"), argent: t("Argent X, vers Ready", "Argent X, to Ready"), braavos: "Braavos" };
 function setWallet(w) {
-  document.querySelectorAll(".wsel button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.w === w)));
   document.querySelectorAll(".wpanel").forEach(p => p.hidden = p.dataset.w !== w);
+  document.querySelectorAll(".wmap .wnode").forEach(n => n.classList.toggle("sel", n.dataset.n === w));
+  document.querySelectorAll(".wmeth").forEach(h => { h.classList.toggle("set", !!w); if (w) h.querySelector(".wname").textContent = METHOD[w]; });
+  document.querySelectorAll(".wnone").forEach(e => e.hidden = !!w);
+  document.querySelectorAll(".wsome").forEach(e => e.hidden = !w);
   buildTutoToc();
 }
-document.querySelectorAll(".wsel button").forEach(b => b.addEventListener("click", () => {
-  setWallet(b.dataset.w); history.replaceState(null, "", location.pathname + location.search + "#tuto/" + b.dataset.w);
-}));
+function pickWallet(w) { setWallet(w); history.replaceState(null, "", location.pathname + location.search + "#tuto/" + w); }
+document.querySelectorAll(".wup").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const m = a.closest(".doc").querySelector(".wmap"); if (m) m.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
 // Tuto : schéma « Où sont tes cartes ? ». Quelques questions, puis la case où sont les cartes s'allume avec le chemin à suivre.
 {
   const root = document.querySelector(`.view[data-view="tuto"][data-lang="${LANG}"] .wmap`);
@@ -788,9 +792,10 @@ document.querySelectorAll(".wsel button").forEach(b => b.addEventListener("click
       res.innerHTML = ""; res.hidden = false;
       res.appendChild(mk("h4", "", r.t)); res.appendChild(mk("p", "", r.p));
       const a = mk("a", "go", r.b + (r.w ? " ↓" : "")); a.href = r.href || "#tuto/" + r.w;
+      if (r.w) pickWallet(r.w);
       if (r.w) a.onclick = e => {
-        e.preventDefault(); setWallet(r.w); history.replaceState(null, "", location.pathname + location.search + "#tuto/" + r.w);
-        const p = root.closest(".view").querySelector(`.wpanel[data-w="${r.w}"]`);
+        e.preventDefault();
+        const p = root.closest(".view").querySelector(".wmeth");
         if (p) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       };
       res.appendChild(a);
