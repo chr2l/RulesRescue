@@ -1,4 +1,8 @@
-<section class="view wrap doc" data-view="tuto" data-lang="en" hidden>
+<section class="view wrap legal tuto" data-view="tuto" data-lang="en" hidden>
+  <nav class="toc" aria-label="Contents">
+    <details open><summary>Contents</summary><ol></ol></details>
+  </nav>
+  <article class="doc">
   <p class="eyebrow">Guide and tool · former Rules player</p>
   <h2 class="doc-h">Getting your Rules cards back</h2>
   <p class="lede">Rules has shut down, but your cards still exist on the Starknet blockchain. How to get them back depends on the wallet you used in late 2023.</p>
@@ -32,7 +36,7 @@
     </div>
   </div>
 
-  <h3 class="sub">Which wallet did you migrate with?</h3>
+  <h3 class="sub" data-toc="Pick your method">Which wallet did you migrate with?</h3>
   <div class="seg tabs wsel" role="group" aria-label="Wallet choice">
     <button type="button" data-w="rules" aria-pressed="false">From your Rules wallet</button>
     <button type="button" data-w="argent" aria-pressed="true">From your Argent X wallet (ex-Ready)</button>
@@ -124,7 +128,7 @@
       </li>
     </ol>
 
-    <h3 class="sub" id="en-outil">The tool: move your cards from Argent X to Ready</h3>
+    <h3 class="sub" id="en-outil" data-toc="The tool">The tool: move your cards from Argent X to Ready</h3>
     <p>It does one thing: move your cards from the <b>old Argent X address</b> to your <b>current Ready</b>. Pick the way that suits you.</p>
 
     <h3>A · With an AI that acts on your computer</h3>
@@ -252,7 +256,7 @@ Thank you</pre></div>
     <p class="hint">Why it should work: a Braavos account is a regular wallet that Braavos can still upgrade. What we don't know: whether a 2023 account never used since restores smoothly. If you make it, say so with the "It worked" button!</p>
   </div>
 
-  <div class="okbox" id="en-ok">
+  <div class="okbox" id="en-ok" data-toc="Did it work?">
     <p class="okhead">It worked for <span class="okbig okcount">…</span> <span class="okword">users</span></p>
     <h3>What about you?</h3>
     <p>Paste the address that sent or received your cards. The site checks on the blockchain that a Rules card transfer happened in the last 60 days, then adds 1.</p>
@@ -263,4 +267,5 @@ Thank you</pre></div>
     <p class="okmsg" role="status"></p>
     <p class="hint">Your address is not stored, only a fingerprint (a code derived from the address) so the same person is not counted twice.</p>
   </div>
+  </article>
 </section>

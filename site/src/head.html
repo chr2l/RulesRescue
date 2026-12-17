@@ -512,6 +512,9 @@ dialog { border-radius: 6px; }
 .toc a { display: block; padding: 7px 12px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; font: 500 14px/1.3 var(--body); }
 .toc a:hover { color: var(--fg); border-left-color: #4a4f54; }
 .toc a[aria-current="true"] { color: var(--fg); font-weight: 600; border-left-color: var(--accent); background: var(--accent-soft); }
+/* Tuto : même sommaire à gauche, avec les étapes en retrait. */
+.toc li.l2 a { padding: 5px 12px 5px 26px; font-size: 13px; }
+.tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: 80px; }
 .foot .finfo { white-space: nowrap; }
 .foot .finfo a { color: var(--fg); }
 @media (max-width: 760px) {
@@ -524,6 +527,7 @@ dialog { border-radius: 6px; }
   .toc a { min-height: 44px; display: flex; align-items: center; }
   .legal .doc { padding-top: 12px; }
   .legal .doc h3.sub { scroll-margin-top: 110px; }
+  .tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: 110px; }
 }
 </style><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}/* Pas de défilement horizontal parasite : le bandeau du profil (pleine largeur en 100vw) dépassait de la largeur de la barre de défilement. */
 html, body { overflow-x: clip; }
