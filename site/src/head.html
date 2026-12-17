@@ -148,6 +148,8 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 40px; font-famil
 .card.dex { cursor: default; } .card.dex.miss .frame { filter: grayscale(1) brightness(.45); }
 .card.dex.miss:hover .frame { filter: grayscale(.4) brightness(.8); }
 .me .lookup { display: none; }
+/* Profil : pas de tuiles de stats, de ligne « Compte … » ni d'historique (indiqués ailleurs) ; les messages de chargement et d'erreur restent. */
+.me #stats, .me #hist, .me #status:has(a) { display: none !important; }
 .loaded header { padding-top: 16px; }
 .loaded [data-view=explorer] > header { padding-top: 0; }
 .loaded .profile { order: -1; }
