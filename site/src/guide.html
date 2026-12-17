@@ -36,13 +36,9 @@
     </div>
   </div>
 
-  <h3 class="sub" data-toc="Choisir ta méthode">Avec quel wallet as-tu fait la migration ?</h3>
-  <div class="seg tabs wsel" role="group" aria-label="Choix du wallet">
-    <button type="button" data-w="rules" aria-pressed="false">Depuis ton wallet Rules</button>
-    <button type="button" data-w="argent" aria-pressed="true">Depuis ton wallet Argent X (ex-Ready)</button>
-    <button type="button" data-w="braavos" aria-pressed="false">Depuis ton wallet Braavos</button>
-  </div>
-  <p class="hint">Tu ne sais plus ? Colle ton ancien compte Rules dans la <a href="#explorer">Collection</a>. Si des cartes en sont parties fin 2023, l'adresse d'arrivée est ton wallet de l'époque. Si rien n'est parti, choisis « wallet Rules ».</p>
+  <h3 class="sub wmeth" id="fr-methode" data-toc="Ta méthode">Ta méthode : <span class="wname">choisis-la dans le schéma</span></h3>
+  <p class="hint wnone">Réponds aux questions du schéma ou clique sur la case où sont tes cartes : les étapes de ta méthode s'affichent ici.</p>
+  <p class="hint wsome" hidden>Ce n'est pas la bonne ? Clique sur une autre case du <a href="#tuto" class="wup">schéma</a>.</p>
 
   <div class="wpanel" data-w="rules" hidden>
     <p class="wtag wait">On cherche encore</p>
@@ -72,7 +68,7 @@
     </div>
   </div>
 
-  <div class="wpanel" data-w="argent">
+  <div class="wpanel" data-w="argent" hidden>
     <p class="wtag ok">Testé de bout en bout</p>
     <p>C'est la méthode qui a marché : 252 cartes ramenées vers Ready le 30/10/2026, pour environ 4,8 STRK de frais.</p>
 
