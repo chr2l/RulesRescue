@@ -46,7 +46,7 @@ h1 span { color: var(--accent); }
 .wallet a { color: inherit; }
 
 /* Filtres */
-.bar { position: sticky; top: 49px; z-index: 5; background: var(--bg); border-block: 1px solid var(--line); }
+.bar { position: sticky; top: calc(var(--uh, 0px) + 49px); z-index: 5; background: var(--bg); border-block: 1px solid var(--line); }
 .bar .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 12px; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; }
 .seg button { font: 600 13px/1 var(--body); color: var(--fg); background: transparent; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; }
@@ -96,8 +96,8 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 40px; font-famil
 }
 
 /* Navigation + pages guide */
-.unoff { background: var(--accent); color: #fff; font: 600 13px/1.35 var(--body); text-align: center; padding: 7px 16px; }
-.topnav { position: sticky; top: 0; z-index: 8; border-bottom: 1px solid var(--line); background: var(--surface); }
+.unoff { position: sticky; top: 0; z-index: 9; background: var(--accent); color: #fff; font: 600 13px/1.35 var(--body); text-align: center; padding: 7px 16px; }
+.topnav { position: sticky; top: var(--uh, 0px); z-index: 8; border-bottom: 1px solid var(--line); background: var(--surface); }
 .topnav .wrap { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; padding-block: 10px; }
 .topnav .mark { font: 400 20px/1 var(--display); letter-spacing: .02em; color: var(--fg); border: 0; padding: 6px 0; }
 .topnav .mark i { font-style: normal; color: var(--accent); margin: 0 2px; }
@@ -268,7 +268,7 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .cbox .code { max-height: none; margin: 0; padding-top: 40px; }
 .cbox .copy { position: absolute; top: 8px; right: 8px; border-radius: 6px; padding: 8px 12px; z-index: 1; }
 /* Encadré « ça a marché » en bas, et pastille toujours visible */
-.okbox { margin-top: 48px; padding: 22px 22px 18px; border-radius: 10px; border: 1px solid var(--accent); background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); scroll-margin-top: 90px; }
+.okbox { margin-top: 48px; padding: 22px 22px 18px; border-radius: 10px; border: 1px solid var(--accent); background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); scroll-margin-top: calc(var(--uh, 0px) + 90px); }
 .okbox h3 { margin: 6px 0 6px; }
 .okhead { margin: 0; font-size: 18px; font-weight: 600; }
 .okbig { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; vertical-align: -6px; }
@@ -353,7 +353,7 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 
 /* Colonne de filtres + grille */
 .layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: start; max-width: none; padding-inline: 35px 35px; }
-.side { position: sticky; top: 73px; display: grid; gap: 0; }
+.side { position: sticky; top: calc(var(--uh, 0px) + 73px); display: grid; gap: 0; }
 .side hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0 20px; width: 100%; }
 .fgroup { display: grid; gap: 12px; }
 .fgroup h4 { margin: 0; padding-left: 4px; font: 500 16px/1.2 var(--body); }
@@ -384,7 +384,7 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .side-tog { width: 100%; margin: 0 0 10px; justify-content: flex-start; }
 .side-tog:disabled { opacity: .45; cursor: default; }
 .seg.radios button:disabled { opacity: .4; cursor: default; }
-[data-view=dex] .ghead, [data-view=explorer] .gridwrap > .ghead { position: sticky; top: var(--stick, 57px); z-index: 4; background: var(--bg); margin: 0 0 16px; padding: 10px 16px; box-shadow: 0 1px 0 var(--line); }
+[data-view=dex] .ghead, [data-view=explorer] .gridwrap > .ghead { position: sticky; top: calc(var(--uh, 0px) + var(--stick, 57px)); z-index: 4; background: var(--bg); margin: 0 0 16px; padding: 10px 16px; box-shadow: 0 1px 0 var(--line); }
 @media (max-width: 760px) { [data-view=explorer] .gridwrap > .ghead { --stick: 99px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } }
 @media (max-width: 760px) { [data-view=dex] .ghead { --stick: 52px; margin: 0 -16px 12px; padding: 8px 16px; max-width: none; align-self: stretch; } [data-view=dex] .side { align-self: stretch; } }
 /* Rulédex : badges en colonne sur le coin haut droit de la carte (# au-dessus, étoile dessous) */
@@ -409,7 +409,7 @@ body { background-image: linear-gradient(180deg, rgba(159,4,220,.08) 0, rgba(159
 .gsize input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .gsize input[type=range]:focus { outline: none; }
 .gsize input[type=range]:disabled { opacity: .4; cursor: default; }
-.gsn { font: 600 12px/1 var(--mono); color: var(--fg); background: var(--line); border-radius: 999px; padding: 5px 9px; white-space: nowrap; min-width: 4.5ch; text-align: center; }
+.gsn { font: 600 12px/1 var(--mono); color: var(--fg); background: var(--line); border-radius: 999px; padding: 5px 9px; white-space: nowrap; box-sizing: content-box; width: 12ch; text-align: center; font-variant-numeric: tabular-nums; flex: none; }
 .layout #dexGrid { align-self: stretch; }
 .layout #dexGrid.zoomed { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; }
 #dexGrid.small { gap: 10px !important; }
@@ -533,7 +533,7 @@ dialog { border-radius: 6px; }
   .loaded .status { font-size: 12px; margin-top: 8px; }
   .hist summary { min-height: 44px; display: flex; align-items: center; }
 
-  .seg.tabs { position: sticky; top: 52px; z-index: 6; background: var(--bg); margin: 16px 0 12px; padding: 0 8px; gap: 0; justify-content: space-around; }
+  .seg.tabs { position: sticky; top: calc(var(--uh, 0px) + 52px); z-index: 6; background: var(--bg); margin: 16px 0 12px; padding: 0 8px; gap: 0; justify-content: space-around; }
   .seg.tabs button { min-height: 48px; padding: 0 10px; font-size: 15px; }
 
   .layout { display: flex; flex-direction: column; gap: 0; padding-inline: 16px; }
@@ -583,8 +583,8 @@ dialog { border-radius: 6px; }
 /* Page Informations / mentions légales : sommaire collant à gauche, comme un plan de document. */
 .legal { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; align-items: start; padding-block: 40px 64px; }
 .legal .doc { padding: 0; min-width: 0; }
-.legal .doc h3.sub { scroll-margin-top: 80px; }
-.toc { position: sticky; top: 81px; max-height: calc(100vh - 105px); overflow: auto; }
+.legal .doc h3.sub { scroll-margin-top: calc(var(--uh, 0px) + 80px); }
+.toc { position: sticky; top: calc(var(--uh, 0px) + 81px); max-height: calc(100vh - 105px - var(--uh, 0px)); overflow: auto; }
 .toc summary { font: 700 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); list-style: none; padding: 0 0 12px 12px; pointer-events: none; }
 .toc summary::-webkit-details-marker { display: none; }
 .toc ol { list-style: none; margin: 0; padding: 0; }
@@ -619,20 +619,20 @@ dialog { border-radius: 6px; }
 .wnode.sel::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--accent); }
 .wmap-q > .back { display: inline-block; margin: 0 0 10px; color: var(--accent); background: none; border: 0; padding: 0; font: 600 13px/1.4 var(--body); text-decoration: underline; cursor: pointer; }
 .toc li.l2 a { padding: 5px 12px 5px 26px; font-size: 13px; }
-.tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: 80px; }
+.tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: calc(var(--uh, 0px) + 80px); }
 .foot .finfo { white-space: nowrap; }
 .foot .finfo a { color: var(--fg); }
 @media (max-width: 760px) {
   .legal { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 0 40px; }
-  .toc { top: 52px; z-index: 6; max-height: none; overflow: visible; margin: 0 -16px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .toc { top: calc(var(--uh, 0px) + 52px); z-index: 6; max-height: none; overflow: visible; margin: 0 -16px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
   .toc summary { pointer-events: auto; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0; color: var(--fg); }
   .toc summary::after { content: "▾"; font-size: 14px; color: var(--muted); }
   .toc details[open] summary::after { content: "▴"; }
   .toc ol { max-height: 60vh; overflow: auto; padding-bottom: 10px; }
   .toc a { min-height: 44px; display: flex; align-items: center; }
   .legal .doc { padding-top: 12px; }
-  .legal .doc h3.sub { scroll-margin-top: 110px; }
-  .tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: 110px; }
+  .legal .doc h3.sub { scroll-margin-top: calc(var(--uh, 0px) + 110px); }
+  .tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: calc(var(--uh, 0px) + 110px); }
   .tuto .doc > h3.sub, .tuto .wpanel h3.sub { font-size: 21px; margin-top: 48px; padding-top: 22px; }
 }
 </style><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}/* Pas de défilement horizontal parasite : le bandeau du profil (pleine largeur en 100vw) dépassait de la largeur de la barre de défilement. */
