@@ -618,6 +618,39 @@ dialog { border-radius: 6px; }
 .wnode.sel { border-color: var(--accent); }
 .wnode.sel::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--accent); }
 .wmap-q > .back { display: inline-block; margin: 0 0 10px; color: var(--accent); background: none; border: 0; padding: 0; font: 600 13px/1.4 var(--body); text-decoration: underline; cursor: pointer; }
+/* Questions du schéma : plus d'air, hiérarchie nette, réponses en grosses pastilles. */
+.tuto .wmap { padding: 0; overflow: hidden; border-radius: 12px; }
+.tuto .wmap-q, .tuto .wmap-res { padding: 30px 34px 0; }
+.tuto .wmap-q { min-height: 0; }
+.tuto .wmap-q .qn { display: inline-block; margin: 0 0 14px; padding: 5px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 11px; letter-spacing: .12em; }
+.tuto .wmap-q h4 { font-size: 22px; line-height: 1.3; margin: 0 0 10px; max-width: 30em; text-wrap: balance; }
+.tuto .wmap-q p { font-size: 15px; line-height: 1.6; margin: 0 0 24px; max-width: 60ch; }
+.tuto .wmap-q .ans { gap: 12px; }
+.tuto .wmap-q .ans button { border-radius: 10px; padding: 14px 22px; min-height: 52px; font-size: 15px; background: var(--bg); transition: border-color .15s, background .15s, transform .15s; }
+.tuto .wmap-q .ans button:hover, .tuto .wmap-q .ans button:focus-visible { background: var(--accent-soft); transform: translateY(-1px); }
+.tuto .wmap-q .ans button.main { background: var(--accent); }
+.tuto .wmap-q .ans button.main:hover { background: #b20af5; }
+.tuto .wmap-trail { gap: 8px; margin: 0 0 20px; align-items: center; }
+.tuto .wmap-trail span { padding: 5px 11px; background: var(--bg); }
+.tuto .wmap-trail span::after { content: " ✓"; color: var(--accent); }
+.tuto .wmap .back { margin-left: 6px; font: 600 13px/1.4 var(--body); text-underline-offset: 3px; }
+.tuto .wmap-q > .back { margin: 0 0 14px; }
+.tuto .wmap-res { padding-top: 0; margin-top: -6px; }
+.tuto .wmap-res h4 { font-size: 22px; line-height: 1.3; margin: 0 0 10px; }
+.tuto .wmap-res p { font-size: 15px; line-height: 1.6; margin: 0 0 22px; max-width: 60ch; }
+.tuto .doc .wmap-res a.go { padding: 14px 22px; border-radius: 10px; font-size: 15px; }
+.tuto .wmap-board { margin: 34px 0 0; padding: 34px 22px; background: var(--bg); border-top: 1px solid var(--line); }
+.tuto .wnode { background: var(--surface); }
+.tuto .wmap-board text { stroke: var(--bg); }
+@media (max-width: 640px) {
+  .tuto .wmap-q, .tuto .wmap-res { padding: 22px 18px 0; }
+  .tuto .wmap-q h4, .tuto .wmap-res h4 { font-size: 19px; }
+  .tuto .wmap-q .ans { flex-direction: column; }
+  .tuto .wmap-q .ans button { width: 100%; }
+  .tuto .doc .wmap-res a.go { display: block; text-align: center; }
+  .tuto .wmap-board { margin-top: 26px; padding: 24px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .tuto .wmap-q .ans button { transition: none; } .tuto .wmap-q .ans button:hover { transform: none; } }
 .toc li.l2 a { padding: 5px 12px 5px 26px; font-size: 13px; }
 .tuto .doc h3, .tuto .doc summary, .tuto .okbox { scroll-margin-top: 80px; }
 .foot .finfo { white-space: nowrap; }
